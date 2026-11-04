@@ -41,9 +41,9 @@ export function MatchCard({
   }).format(new Date(match.date));
 
   return (
-    <div className="bg-card border border-border flex flex-col sm:flex-row sm:items-stretch gap-0 hover:border-club/50 transition-colors">
+    <div className="bg-card border border-border rounded-2xl overflow-hidden flex flex-col sm:flex-row sm:items-stretch gap-0 hover:border-club/50 hover:shadow-md transition-all">
       {/* Date tile — scoreboard split-flap */}
-      <div className="scoreboard-tile flex sm:flex-col items-center justify-center gap-2 sm:gap-0 text-center px-4 py-3 sm:w-24 sm:py-4 shrink-0">
+      <div className="scoreboard-tile bg-[#0d0d3b] flex sm:flex-col items-center justify-center gap-2 sm:gap-0 text-center px-4 py-3 sm:w-24 sm:py-4 shrink-0">
         <span className="text-[10px] font-bold uppercase leading-tight text-club tracking-wide">
           {new Date(match.date).toLocaleDateString("fr-FR", { month: "short" })}
         </span>
@@ -99,7 +99,7 @@ export function MatchCard({
         {!isPast && match.lieu === "Domicile" && (
           <Link
             href={`/clubs/${clubId}/billets`}
-            className="shrink-0 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide px-3.5 py-2 text-white bg-club transition-opacity hover:opacity-90"
+            className="shrink-0 flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wide px-4 py-2.5 rounded-lg text-[#0d0d3b] transition-opacity hover:opacity-90" style={{ background: "#fcc22b" }}
           >
             {locale === "fr" ? "Billets" : "Tickets"} <ArrowRight size={12} />
           </Link>

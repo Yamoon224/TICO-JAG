@@ -2,6 +2,7 @@
 
 import { use, useEffect, useState } from "react";
 import Navbar from "@/components/Navbar";
+import { Panel } from "@/components/home/sections";
 import { ClubPageHero } from "@/components/ClubPageHero";
 import { ClubFooter } from "@/components/Footer";
 import { PageTabs } from "@/components/PageTabs";
@@ -53,10 +54,13 @@ export default function ResultatsPage({ params }: { params: Promise<{ clubId: st
   const filtered = cat === "Tous" ? orderedResults : orderedResults.filter((r) => r.categorie === cat);
 
   return (
-    <div className="min-h-screen bg-background" style={clubVars(club)}>
+    <div className="min-h-screen site-bg" style={clubVars(club)}>
       <Navbar />
 
       <ClubPageHero clubId={clubId} club={club} label={locale === "fr" ? "Résultats" : "Results"} />
+
+      <div className="-mt-8 relative">
+      <Panel className="pb-6">
 
       <PageTabs
         active={cat}
@@ -78,6 +82,9 @@ export default function ResultatsPage({ params }: { params: Promise<{ clubId: st
             ))}
           </div>
         )}
+      </div>
+
+      </Panel>
       </div>
 
       <ClubFooter clubId={clubId} club={club} />

@@ -2,6 +2,7 @@
 
 import { use, useEffect, useState } from "react";
 import Navbar from "@/components/Navbar";
+import { Panel } from "@/components/home/sections";
 import { ClubPageHero } from "@/components/ClubPageHero";
 import { ClubFooter } from "@/components/Footer";
 import { useClubBrand, clubVars } from "@/lib/club-brand";
@@ -42,10 +43,13 @@ export default function BilletsPage({ params }: { params: Promise<{ clubId: stri
   }, [clubId]);
 
   return (
-    <div className="min-h-screen bg-background" style={clubVars(club)}>
+    <div className="min-h-screen site-bg" style={clubVars(club)}>
       <Navbar />
 
       <ClubPageHero clubId={clubId} club={club} label={locale === "fr" ? "Billets" : "Tickets"} />
+
+      <div className="-mt-8 relative">
+      <Panel className="pb-6">
 
       <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8">
         {loading ? (
@@ -57,7 +61,7 @@ export default function BilletsPage({ params }: { params: Promise<{ clubId: stri
             {matches.map((m) => (
               <div key={m.matchId}>
                 {/* Match info — punched ticket header */}
-                <div className="ticket-stub bg-card border border-border px-5 py-4 flex flex-col sm:flex-row sm:items-center gap-3">
+                <div className="ticket-stub bg-card border border-border rounded-t-2xl px-6 py-5 flex flex-col sm:flex-row sm:items-center gap-3">
                   <div className="flex-1 min-w-0">
                     <div className="flex flex-wrap gap-3 text-xs text-muted-foreground mb-1">
                       <span className="flex items-center gap-1"><CalendarDays size={11} />{formatDate(m.date, locale)}</span>
@@ -68,18 +72,18 @@ export default function BilletsPage({ params }: { params: Promise<{ clubId: stri
                     </h2>
                     <p className="text-xs text-muted-foreground mt-0.5">{m.competition} &bull; {m.categorie}</p>
                   </div>
-                  <span className="inline-flex items-center gap-1 px-3 py-1 text-xs font-bold border" style={{ color: club.color, borderColor: club.color }}>
+                  <span className="inline-flex items-center gap-1 px-3 py-1 text-xs font-bold border rounded-full" style={{ color: club.color, borderColor: club.color }}>
                     <Ticket size={11} /> {locale === "fr" ? "Match à domicile" : "Home game"}
                   </span>
                 </div>
 
                 {/* Ticket types */}
-                <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-px bg-border border border-border border-t-0">
+                <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 bg-card border border-border border-t-0 rounded-b-2xl p-4">
                   {m.billets.map((b) => {
                     const pct = stockPercent(b.disponible, b.total);
                     const stockColor = pct > 50 ? "#16a34a" : pct > 20 ? "#ca8a04" : "#dc2626";
                     return (
-                      <div key={b.type} className="bg-card px-5 py-4">
+                      <div key={b.type} className="bg-muted/60 rounded-xl px-5 py-4">
                         <div className="flex items-center gap-2 mb-3">
                           <span className="text-xl">{typeIcons[b.type] ?? "🎟️"}</span>
                           <h3 className="font-black text-foreground">{b.type}</h3>
@@ -96,7 +100,7 @@ export default function BilletsPage({ params }: { params: Promise<{ clubId: stri
                           </div>
                         </div>
                         <button
-                          className="w-full text-white text-sm font-bold py-2 rounded-sm transition-opacity hover:opacity-85"
+                          className="w-full text-white text-sm font-bold py-2.5 rounded-lg transition-opacity hover:opacity-85"
                           style={{ backgroundColor: club.color }}
                         >
                           {locale === "fr" ? "Réserver" : "Book now"}
@@ -109,6 +113,9 @@ export default function BilletsPage({ params }: { params: Promise<{ clubId: stri
             ))}
           </div>
         )}
+      </div>
+
+      </Panel>
       </div>
 
       <ClubFooter clubId={clubId} club={club} />

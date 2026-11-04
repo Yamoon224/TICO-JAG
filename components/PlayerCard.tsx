@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { PlayerPhoto } from "@/components/PlayerPhoto";
 
 type Player = {
   prenom: string;
@@ -42,7 +42,7 @@ export default function PlayerCard({ player, primaryColor }: Props) {
 
   return (
     <div
-      className="bg-card border border-border hover:border-club/50 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 group"
+      className="bg-card border border-border rounded-2xl overflow-hidden hover:border-club/50 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 group"
       style={{ "--club": primaryColor } as React.CSSProperties}
     >
       {/* Photo area */}
@@ -51,20 +51,13 @@ export default function PlayerCard({ player, primaryColor }: Props) {
         <span className="font-display absolute inset-0 flex items-center justify-center text-[5.5rem] font-black leading-none select-none pointer-events-none text-club/15 tabular-nums">
           {player.numero}
         </span>
-        <Image
-          src={player.photo ?? "/images/player-placeholder.jpg"}
-          alt={`${player.prenom} ${player.nom}`}
-          width={120}
-          height={140}
-          loading="eager"
-          className="relative z-10 h-32 sm:h-36 w-auto object-contain group-hover:scale-105 transition-transform duration-300"
-        />
+        <PlayerPhoto src={player.photo} name={`${player.prenom} ${player.nom}`} />
         {/* Number badge — jersey-style square */}
-        <span className="font-display absolute top-0 left-0 w-8 h-8 flex items-center justify-center text-sm font-black text-white bg-club tabular-nums">
+        <span className="font-display absolute top-0 left-0 w-9 h-9 rounded-br-2xl flex items-center justify-center text-sm font-black text-white bg-club tabular-nums">
           {player.numero}
         </span>
         {/* Position badge */}
-        <span className={`absolute top-2.5 right-2.5 text-[10px] font-bold px-1.5 py-0.5 ${posteClass}`}>
+        <span className={`absolute top-2.5 right-2.5 text-[10px] font-bold px-2 py-0.5 rounded-full ${posteClass}`}>
           {player.poste.slice(0, 3).toUpperCase()}
         </span>
       </div>
@@ -76,19 +69,19 @@ export default function PlayerCard({ player, primaryColor }: Props) {
         </p>
 
         <div className="mt-2.5 grid grid-cols-2 gap-1.5">
-          <div className="bg-muted px-2 py-1.5">
+          <div className="bg-muted rounded-lg px-2.5 py-2">
             <p className="text-muted-foreground text-[10px] leading-none mb-1">Naissance</p>
             <p className="font-semibold text-foreground text-xs leading-none">{formatDate(player.dateNaissance)}</p>
           </div>
-          <div className="bg-muted px-2 py-1.5">
+          <div className="bg-muted rounded-lg px-2.5 py-2">
             <p className="text-muted-foreground text-[10px] leading-none mb-1">Âge</p>
             <p className="font-semibold text-foreground text-xs leading-none tabular-nums">{age} ans</p>
           </div>
-          <div className="bg-muted px-2 py-1.5">
+          <div className="bg-muted rounded-lg px-2.5 py-2">
             <p className="text-muted-foreground text-[10px] leading-none mb-1">Taille</p>
             <p className="font-semibold text-foreground text-xs leading-none">{player.taille}</p>
           </div>
-          <div className="bg-muted px-2 py-1.5">
+          <div className="bg-muted rounded-lg px-2.5 py-2">
             <p className="text-muted-foreground text-[10px] leading-none mb-1">N°</p>
             <p className="font-semibold text-foreground text-xs leading-none tabular-nums">{player.numero}</p>
           </div>

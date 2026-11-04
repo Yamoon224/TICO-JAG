@@ -11,10 +11,10 @@ import { LayoutDashboard, LogOut, Menu, RefreshCw } from "lucide-react";
 
 function AdminSidebar({ pathname }: { pathname: string }) {
   return (
-    <aside className="bg-slate-950 text-slate-200 p-4 lg:p-5 border-r border-slate-800 h-full">
+    <aside className="bg-[#0d0d3b] text-slate-200 p-4 lg:p-5 border-r border-white/10 h-full">
       <div className="mb-7">
         <div className="flex items-center gap-2 mb-3">
-          <div className="w-8 h-8 rounded-md bg-slate-800 flex items-center justify-center">
+          <div className="w-8 h-8 rounded-xl bg-white/10 flex items-center justify-center">
             <LayoutDashboard size={16} />
           </div>
           <div>
@@ -23,7 +23,7 @@ function AdminSidebar({ pathname }: { pathname: string }) {
           </div>
         </div>
 
-        <div className="flex items-center gap-3 bg-slate-900 border border-slate-800 rounded-md px-3 py-2">
+        <div className="flex items-center gap-3 bg-white/5 border border-white/10 rounded-xl px-3 py-2">
           <Image
             src="/images/atletico-logo.png"
             alt="Logo Atletico"
@@ -49,10 +49,10 @@ function AdminSidebar({ pathname }: { pathname: string }) {
             <Link
               key={item.resource}
               href={href}
-              className={`block px-3 py-2 rounded-md text-sm transition-colors ${
+              className={`block px-3 py-2 rounded-xl text-sm transition-colors ${
                 active
-                  ? "bg-slate-800 text-white"
-                  : "text-slate-400 hover:text-white hover:bg-slate-900"
+                  ? "bg-white/10 text-white"
+                  : "text-slate-400 hover:text-white hover:bg-white/5"
               }`}
             >
               {item.label}
@@ -101,13 +101,13 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                 <SheetTrigger asChild>
                   <button
                     type="button"
-                    className="inline-flex lg:hidden items-center justify-center w-9 h-9 rounded-md border border-slate-300 text-slate-700 hover:bg-slate-100"
+                    className="inline-flex lg:hidden items-center justify-center w-9 h-9 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-100"
                     aria-label="Ouvrir le menu admin"
                   >
                     <Menu size={16} />
                   </button>
                 </SheetTrigger>
-                <SheetContent side="left" className="w-[280px] p-0 bg-slate-950 border-slate-800">
+                <SheetContent side="left" className="w-[280px] p-0 bg-[#0d0d3b] border-white/10">
                   <AdminSidebar pathname={pathname} />
                 </SheetContent>
               </Sheet>
@@ -124,7 +124,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             <div className="flex items-center gap-2 sm:gap-3">
               <button
                 onClick={() => void refreshReferenceData()}
-                className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs font-medium border border-slate-300 rounded-md hover:bg-slate-100"
+                className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs font-medium border border-slate-300 rounded-xl hover:bg-slate-100"
               >
                 <RefreshCw size={14} />
                 <span className="hidden sm:inline">Synchroniser</span>
@@ -138,7 +138,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                   await logout();
                   router.replace("/admin/login");
                 }}
-                className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs font-medium bg-slate-900 text-white rounded-md hover:bg-slate-800"
+                className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs font-medium bg-[#0d0d3b] text-white rounded-xl hover:bg-[#1b1b4f]"
               >
                 <LogOut size={14} />
                 <span className="hidden sm:inline">Deconnexion</span>

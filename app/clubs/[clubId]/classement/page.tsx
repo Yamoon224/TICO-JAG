@@ -2,6 +2,7 @@
 
 import { use, useEffect, useState } from "react";
 import Navbar from "@/components/Navbar";
+import { Panel } from "@/components/home/sections";
 import { ClubPageHero } from "@/components/ClubPageHero";
 import { ClubFooter } from "@/components/Footer";
 import { useClubBrand, clubVars } from "@/lib/club-brand";
@@ -53,22 +54,24 @@ export default function ClassementPage({ params }: { params: Promise<{ clubId: s
     };
 
     return (
-        <div className="min-h-screen bg-background" style={clubVars(club)}>
+        <div className="min-h-screen site-bg" style={clubVars(club)}>
             <Navbar />
 
             <ClubPageHero clubId={clubId} club={club} label={locale === "fr" ? "Classement" : "Standings"} />
 
+            <div className="-mt-8 relative">
+            <Panel className="pb-6">
+
             {/* Group tabs */}
             {groupes.length > 1 && (
-                <div className="border-b border-border bg-card">
-                    <div className="max-w-5xl mx-auto px-4 sm:px-6 flex gap-6 overflow-x-auto">
+                <div className="px-4 sm:px-8 pt-8">
+                    <div className="mx-auto w-fit max-w-full overflow-x-auto rounded-full bg-muted p-1.5 flex gap-1">
                         {groupes.map((g, i) => (
                             <button key={i} onClick={() => setActiveIdx(i)}
-                                className={`relative py-3.5 text-sm font-bold uppercase tracking-wide whitespace-nowrap transition-colors ${
-                                    activeIdx === i ? "text-foreground" : "text-muted-foreground hover:text-foreground"
+                                className={`rounded-full px-5 py-2 text-sm font-bold uppercase tracking-wide whitespace-nowrap transition-colors ${
+                                    activeIdx === i ? "bg-[#0d0d3b] text-white shadow-sm" : "text-muted-foreground hover:text-foreground hover:bg-card"
                                 }`}>
                                 {g.categorie}
-                                <span className={`absolute left-0 right-0 -bottom-px h-[3px] bg-club transition-transform origin-left duration-200 ${activeIdx === i ? "scale-x-100" : "scale-x-0"}`} />
                             </button>
                         ))}
                     </div>
@@ -88,7 +91,7 @@ export default function ClassementPage({ params }: { params: Promise<{ clubId: s
                         </div>
 
                         {/* Desktop / tablet table */}
-                        <div className="hidden sm:block overflow-x-auto bg-card border border-border">
+                        <div className="hidden sm:block overflow-x-auto bg-card border border-border rounded-2xl">
                             <table className="w-full">
                                 <thead>
                                     <tr className="border-b border-border">
@@ -131,7 +134,7 @@ export default function ClassementPage({ params }: { params: Promise<{ clubId: s
                             {groupe.entrees.map((e) => (
                                 <div
                                     key={e.position}
-                                    className={`bg-card border border-border px-3.5 py-3 ${e.isClub ? "border-l-2 border-l-club bg-club/[0.06]" : ""}`}
+                                    className={`bg-card border border-border rounded-xl px-3.5 py-3 ${e.isClub ? "border-l-2 border-l-club bg-club/[0.06]" : ""}`}
                                 >
                                     <div className="flex items-center gap-3">
                                         <span className={`font-display font-black text-lg w-6 text-center tabular-nums ${e.isClub ? "text-club" : "text-muted-foreground"}`}>
@@ -155,6 +158,9 @@ export default function ClassementPage({ params }: { params: Promise<{ clubId: s
                         </div>
                     </>
                 )}
+            </div>
+
+            </Panel>
             </div>
 
             <ClubFooter clubId={clubId} club={club} />

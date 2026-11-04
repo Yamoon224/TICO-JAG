@@ -1,3 +1,4 @@
+/** Onglets en pilule, centrés, pour filtrer le contenu d'une sous-page. */
 export function PageTabs<T extends string>({
   options,
   active,
@@ -8,24 +9,21 @@ export function PageTabs<T extends string>({
   onChange: (value: T) => void;
 }) {
   return (
-    <div className="border-b border-border bg-card">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 flex gap-6 overflow-x-auto">
+    <div className="px-4 sm:px-8 pt-8">
+      <div className="mx-auto w-fit max-w-full overflow-x-auto rounded-full bg-muted p-1.5 flex gap-1">
         {options.map((opt) => {
           const isActive = active === opt.value;
           return (
             <button
               key={opt.value}
               onClick={() => onChange(opt.value)}
-              className={`relative py-3.5 text-sm font-bold uppercase tracking-wide whitespace-nowrap transition-colors ${
-                isActive ? "text-foreground" : "text-muted-foreground hover:text-foreground"
+              className={`rounded-full px-5 py-2 text-sm font-bold uppercase tracking-wide whitespace-nowrap transition-colors ${
+                isActive
+                  ? "bg-[#0d0d3b] text-white shadow-sm"
+                  : "text-muted-foreground hover:text-foreground hover:bg-card"
               }`}
             >
               {opt.label}
-              <span
-                className={`absolute left-0 right-0 -bottom-px h-[3px] bg-club transition-transform origin-left duration-200 ${
-                  isActive ? "scale-x-100" : "scale-x-0"
-                }`}
-              />
             </button>
           );
         })}

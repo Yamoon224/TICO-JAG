@@ -3,6 +3,7 @@
 import { use, useEffect, useState } from "react";
 import Image from "next/image";
 import Navbar from "@/components/Navbar";
+import { Panel } from "@/components/home/sections";
 import { ClubPageHero } from "@/components/ClubPageHero";
 import { ClubFooter } from "@/components/Footer";
 import { useClubBrand, clubVars } from "@/lib/club-brand";
@@ -49,10 +50,13 @@ export default function ActualitesPage({ params }: { params: Promise<{ clubId: s
   const orderedArticles = [...articles].sort((a, b) => b.datePublication.localeCompare(a.datePublication));
 
   return (
-    <div className="min-h-screen bg-background" style={clubVars(club)}>
+    <div className="min-h-screen site-bg" style={clubVars(club)}>
       <Navbar />
 
       <ClubPageHero clubId={clubId} club={club} label={locale === "fr" ? "Actualités" : "News"} />
+
+      <div className="-mt-8 relative">
+      <Panel className="pb-6">
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 md:py-12">
         {loading && orderedArticles.length === 0 && (
@@ -65,9 +69,9 @@ export default function ActualitesPage({ params }: { params: Promise<{ clubId: s
           </p>
         )}
 
-        <div className="grid sm:grid-cols-2 gap-px bg-border">
+        <div className="grid sm:grid-cols-2 gap-5">
           {orderedArticles.map((a, i) => (
-            <article key={a.id} className={`group bg-card overflow-hidden ${
+            <article key={a.id} className={`group bg-card border border-border rounded-2xl overflow-hidden ${
               i === 0 ? "sm:col-span-2" : ""
             }`}>
               {a.image && (
@@ -76,7 +80,7 @@ export default function ActualitesPage({ params }: { params: Promise<{ clubId: s
                 }`}>
                   <Image src={a.image} alt={a.titre} fill className="object-cover group-hover:scale-105 transition-transform duration-500" />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
-                  <span className="absolute top-3 left-3 text-white text-[10px] font-black uppercase tracking-wide px-2.5 py-1 bg-club">
+                  <span className="absolute top-3 left-3 text-white text-[10px] font-black uppercase tracking-wide px-3 py-1 rounded-full bg-club">
                     {a.categorie}
                   </span>
                   <div className="absolute bottom-0 left-0 right-0 p-4 sm:p-6">
@@ -96,6 +100,9 @@ export default function ActualitesPage({ params }: { params: Promise<{ clubId: s
             </article>
           ))}
         </div>
+      </div>
+
+      </Panel>
       </div>
 
       <ClubFooter clubId={clubId} club={club} />

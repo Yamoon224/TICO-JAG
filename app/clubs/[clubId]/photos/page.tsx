@@ -3,6 +3,7 @@
 import { use, useEffect, useState } from "react";
 import Image from "next/image";
 import Navbar from "@/components/Navbar";
+import { Panel } from "@/components/home/sections";
 import { ClubPageHero } from "@/components/ClubPageHero";
 import { ClubFooter } from "@/components/Footer";
 import { useClubBrand, clubVars } from "@/lib/club-brand";
@@ -54,10 +55,13 @@ export default function PhotosPage({ params }: { params: Promise<{ clubId: strin
   const lightbox = lightboxIdx !== null ? paginatedPhotos[lightboxIdx] : null;
 
   return (
-    <div className="min-h-screen bg-background" style={clubVars(club)}>
+    <div className="min-h-screen site-bg" style={clubVars(club)}>
       <Navbar />
 
       <ClubPageHero clubId={clubId} club={club} label={locale === "fr" ? "Galerie photos" : "Photo gallery"} dim={false} />
+
+      <div className="-mt-8 relative">
+      <Panel className="pb-6">
 
       <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8">
         {loading ? (
@@ -151,6 +155,9 @@ export default function PhotosPage({ params }: { params: Promise<{ clubId: strin
           )}
         </div>
       )}
+
+      </Panel>
+      </div>
 
       <ClubFooter clubId={clubId} club={club} />
     </div>

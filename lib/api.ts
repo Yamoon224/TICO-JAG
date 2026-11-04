@@ -171,6 +171,11 @@ function toAbsoluteAssetUrl(value?: string): string | undefined {
     return value;
   }
 
+  // Static assets bundled with the Next.js front (public/images/...) stay relative.
+  if (value.startsWith("/images/")) {
+    return value;
+  }
+
   const origin = new URL(API_BASE_URL).origin;
   const normalized = value.startsWith("/") ? value : `/${value}`;
 
@@ -415,4 +420,143 @@ export async function adminDelete(resource: AdminResourceName, id: number, token
     method: "DELETE",
     token,
   });
+}
+
+/* ───────────────────────── Home aggregates ───────────────────────── */
+
+export type ClubBrief = {
+  slug: string;
+  name: string;
+  acronym?: string;
+  logo?: string;
+  primary_color?: string;
+};
+
+export type HomeNews = NewsArticle & { club?: ClubBrief | null };
+export type HomeMatch = ClubMatch & { club?: ClubBrief | null };
+
+export type PortalHome = {
+  clubs: ClubApiModel[];
+  featured_news: HomeNews[];
+  next_match: HomeMatch | null;
+  upcoming_matches: HomeMatch[];
+  latest_results: HomeMatch[];
+};
+
+export type ClubHome = {
+  club: ClubApiModel;
+  featured_news: NewsArticle[];
+  next_match: ClubMatch | null;
+  upcoming_matches: ClubMatch[];
+  latest_results: ClubMatch[];
+  products: ShopProduct[];
+  players: ClubPlayerApiModel[];
+  palmares: Palmares[];
+};
+
+export function assetUrl(value?: string | null): string | undefined {
+  return toAbsoluteAssetUrl(value ?? undefined);
+}
+
+function unwrap<T>(payload: unknown): T {
+  return (payload && typeof payload === "object" && "data" in payload
+    ? (payload as { data: T }).data
+    : payload) as T;
+}
+
+const settled = <T,>(r: PromiseSettledResult<T>, fallback: T): T =>
+  r.status === "fulfilled" ? r.value : fallback;
+
+/** Accueil du portail : un seul appel `/home`, avec repli sur les endpoints par club. */
+export async function fetchPortalHome(): Promise<PortalHome> {
+  try {
+    return unwrap<PortalHome>(await getJson<unknown>("/home"));
+  } catch {
+    const clubs = await fetchClubsWithTeams();
+    const parts = await Promise.all(
+      clubs.map(async (club) => {
+        const brief: ClubBrief = {
+          slug: club.slug,
+          name: club.name,
+          acronym: club.acronym,
+          logo: club.logo,
+          primary_color: club.primary_color,
+        };
+        const [news, cal, res] = await Promise.allSettled([
+          fetchClubArticles(club.slug),
+          fetchClubCalendar(club.slug),
+          fetchClubResults(club.slug),
+        ]);
+        return {
+          news: settled(news, []).map((n) => ({ ...n, club: brief })),
+          cal: settled(cal, []).map((m) => ({ ...m, club: brief })),
+          res: settled(res, []).map((m) => ({ ...m, club: brief })),
+        };
+      })
+    );
+    const upcoming = parts
+      .flatMap((p) => p.cal)
+      .filter((m) => new Date(m.date) >= new Date(new Date().toDateString()))
+      .sort((a, b) => a.date.localeCompare(b.date));
+    return {
+      clubs,
+      featured_news: parts
+        .flatMap((p) => p.news)
+        .sort((a, b) => b.datePublication.localeCompare(a.datePublication))
+        .slice(0, 6),
+      next_match: upcoming[0] ?? null,
+      upcoming_matches: upcoming.slice(0, 6),
+      latest_results: parts
+        .flatMap((p) => p.res)
+        .sort((a, b) => b.date.localeCompare(a.date))
+        .slice(0, 6),
+    };
+  }
+}
+
+/** Accueil d'un club : `/clubs/{slug}/home`, avec repli sur les endpoints existants. */
+export async function fetchClubHome(slug: string): Promise<ClubHome | null> {
+  try {
+    return unwrap<ClubHome>(await getJson<unknown>(`/clubs/${slug}/home`));
+  } catch {
+    const club = await fetchClubBySlug(slug);
+    if (!club) return null;
+    const [news, cal, res, prods, pal] = await Promise.allSettled([
+      fetchClubArticles(slug),
+      fetchClubCalendar(slug),
+      fetchClubResults(slug),
+      fetchClubProducts(slug),
+      fetchClubPalmares(slug),
+    ]);
+    const upcoming = settled(cal, [])
+      .filter((m) => new Date(m.date) >= new Date(new Date().toDateString()))
+      .sort((a, b) => a.date.localeCompare(b.date));
+    return {
+      club,
+      featured_news: settled(news, []).slice(0, 9),
+      next_match: upcoming[0] ?? null,
+      upcoming_matches: upcoming.slice(0, 5),
+      latest_results: settled(res, []).slice(0, 5),
+      products: settled(prods, []).slice(0, 6),
+      players: [],
+      palmares: settled(pal, []).slice(0, 8),
+    };
+  }
+}
+
+/* ───────────────────────── Footer ───────────────────────── */
+
+export type FooterData = {
+  trophies: { competition: string; count: number; titles: boolean }[];
+  squad: { title: string; club?: string; players: { id: number; name: string; number: number }[] }[];
+  social: { club: string; links: { facebook?: string; youtube?: string; instagram?: string; x?: string; tiktok?: string } }[];
+  clubs: ClubBrief[];
+};
+
+export async function fetchFooter(clubSlug?: string): Promise<FooterData | null> {
+  try {
+    return unwrap<FooterData>(await getJson<unknown>(clubSlug ? `/clubs/${clubSlug}/footer` : "/footer"));
+  } catch {
+    return null;
+  }
 }

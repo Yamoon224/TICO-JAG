@@ -2,6 +2,7 @@
 
 import { use, useEffect, useState } from "react";
 import Navbar from "@/components/Navbar";
+import { Panel } from "@/components/home/sections";
 import { ClubPageHero } from "@/components/ClubPageHero";
 import { ClubFooter } from "@/components/Footer";
 import { useClubBrand, clubVars } from "@/lib/club-brand";
@@ -43,10 +44,13 @@ export default function PalmaresPage({ params }: { params: Promise<{ clubId: str
   }, [clubId]);
 
   return (
-    <div className="min-h-screen bg-background" style={clubVars(club)}>
+    <div className="min-h-screen site-bg" style={clubVars(club)}>
       <Navbar />
 
       <ClubPageHero clubId={clubId} club={club} label={locale === "fr" ? "Palmarès" : "Honours"} />
+
+      <div className="-mt-8 relative">
+      <Panel className="pb-6">
 
       <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8">
         {loading ? (
@@ -54,12 +58,12 @@ export default function PalmaresPage({ params }: { params: Promise<{ clubId: str
         ) : palmares.length === 0 ? (
           <p className="text-center text-muted-foreground py-16">{locale === "fr" ? "Palmarès à venir." : "No honours yet."}</p>
         ) : (
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-px bg-border">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {palmares.map((p) => (
-              <div key={p.id} className="bg-card p-5 hover:bg-club/[0.04] transition-colors duration-200">
+              <div key={p.id} className="bg-card border border-border rounded-2xl p-6 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200">
                 <div className="flex items-start gap-3 mb-3">
                   <div
-                    className="w-12 h-12 flex items-center justify-center shrink-0"
+                    className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0"
                     style={{ backgroundColor: `${getRangColor(p.rang)}18`, border: `1.5px solid ${getRangColor(p.rang)}40` }}
                   >
                     {getRangIcon(p.rang)}
@@ -77,6 +81,9 @@ export default function PalmaresPage({ params }: { params: Promise<{ clubId: str
             ))}
           </div>
         )}
+      </div>
+
+      </Panel>
       </div>
 
       <ClubFooter clubId={clubId} club={club} />

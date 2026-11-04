@@ -3,36 +3,22 @@
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
-import Image from "next/image";
 import Navbar from "@/components/Navbar";
 import { ClubFooter } from "@/components/Footer";
-import { NextMatchStrip } from "@/components/NextMatchStrip";
-import { fetchClubBySlug, type ClubApiModel } from "@/lib/api";
+import { fetchClubHome, type ClubApiModel, type ClubHome } from "@/lib/api";
+import {
+  HeroCarousel, NextMatchSection, Panel, PalmaresStrip, PlayersCarousel,
+  ResultsStrip, ShopRow, StoriesRow, TicketTiles, MembershipBanner,
+} from "@/components/home/sections";
 import { useLocale } from "@/lib/locale-context";
 
 const CATEGORIES = ["Cadets", "Juniors", "Seniors"] as const;
 
-function formatFoundedDate(value?: string): string {
-  if (!value) {
-    return "-";
-  }
-
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) {
-    return value;
-  }
-
-  return date.toLocaleDateString("fr-FR", {
-    day: "2-digit",
-    month: "long",
-    year: "numeric",
-  });
-}
-
 export default function ClubPage() {
   const params = useParams<{ clubId: string }>();
   const { t, locale } = useLocale();
-  const [club, setClub] = useState<ClubApiModel | null>(null);
+  const [home, setHome] = useState<ClubHome | null>(null);
+  const club: ClubApiModel | null = home?.club ?? null;
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -43,14 +29,14 @@ export default function ClubPage() {
       try {
         setLoading(true);
         setError(null);
-        const result = await fetchClubBySlug(params.clubId);
+        const result = await fetchClubHome(params.clubId);
 
         if (mounted) {
-          setClub(result);
+          setHome(result);
         }
       } catch {
         if (mounted) {
-          setError("Impossible de charger les informations du club.");
+          setError("Impossible de joindre l'API. Vérifiez que le serveur Laravel est démarré.");
         }
       } finally {
         if (mounted) {
@@ -96,8 +82,21 @@ export default function ClubPage() {
         <Navbar />
         <div className="flex-1 flex items-center justify-center px-4">
           <div className="text-center">
-            <p className="text-xl font-black text-foreground mb-2">Club introuvable</p>
-            {error && <p className="text-xs text-muted-foreground mb-2">{error}</p>}
+            <p className="text-xl font-black text-foreground mb-2">
+              {error ? "Serveur inaccessible" : "Club introuvable"}
+            </p>
+            {error && (
+              <>
+                <p className="text-xs text-muted-foreground mb-3">{error}</p>
+                <button
+                  onClick={() => window.location.reload()}
+                  className="mb-3 rounded-full bg-foreground text-background px-5 py-2 text-sm font-semibold"
+                >
+                  Réessayer
+                </button>
+                <br />
+              </>
+            )}
             <Link href="/" className="text-sm font-semibold hover:underline text-jag">
               Retour à l&apos;accueil
             </Link>
@@ -110,48 +109,74 @@ export default function ClubPage() {
   const clubVars = { "--club": club.primary_color || "#CC0000" } as CSSProperties;
 
   return (
-    <div className="min-h-screen bg-background" style={clubVars}>
+    <div className="min-h-screen site-bg" style={clubVars}>
       <Navbar />
 
-      {/* ── Hero banner ──────────────────────────────────── */}
-      <section className="relative h-64 sm:h-80 md:h-96 overflow-hidden bg-[#0C0E11]">
-        <Image src={club.hero || "/images/jag-hero.png"} alt={club.name} fill className="object-cover opacity-55" priority />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0C0E11] via-[#0C0E11]/45 to-[#0C0E11]/10" />
-        <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-4 gap-4">
-          <Image
-            src={club.logo || "/images/jag-logo.png"}
-            alt={club.name}
-            width={84}
-            height={84}
-            className="rounded-full border-4 shadow-xl object-cover bg-white/10"
-            style={{ borderColor: "var(--club)" }}
-          />
-          <h1 className="font-display text-white font-black text-4xl sm:text-5xl md:text-6xl uppercase text-balance leading-[0.95] tracking-tight">
-            {club.name}
-          </h1>
-          <p className="text-white/55 text-xs uppercase tracking-wide font-bold">
-            {t.club.founded} {formatFoundedDate(club.founded_at)} &mdash; {club.city || "-"}
-          </p>
-        </div>
-        <div className="scoreboard-tile absolute inset-x-0 bottom-0 h-[3px]" aria-hidden />
-      </section>
+      <HeroCarousel
+        fallbackImage={club.hero || "/images/jag-hero.png"}
+        fallbackTitle={club.name}
+        slides={(home?.featured_news ?? []).map((a) => ({
+          id: a.id,
+          title: a.titre,
+          category: a.categorie,
+          date: a.datePublication,
+          image: a.image,
+          href: `/clubs/${club.slug}/actualites`,
+        }))}
+      />
 
-      <NextMatchStrip clubId={club.slug} club={{ nom: club.name, acronyme: club.acronym ?? club.name, logo: club.logo || "/images/jag-logo.png", hero: club.hero || "/images/jag-hero.png", color: club.primary_color || "#CC0000", colorDark: club.secondary_color || "#8F0000" }} />
+      <div className="-mt-6 relative">
+      <Panel>
+      <NextMatchSection
+        matches={home?.upcoming_matches?.length ? home.upcoming_matches : home?.next_match ? [home.next_match] : []}
+        clubSlug={club.slug}
+        promoImage={club.hero || "/images/jag-hero.png"}
+        fallbackClub={{ slug: club.slug, name: club.name, acronym: club.acronym, logo: club.logo || "/images/jag-logo.png" }}
+      />
 
-      {/* ── Scoreboard stats strip ──────────────────────────── */}
-      <div className="scoreboard-tile grid grid-cols-2 sm:grid-cols-4 max-w-6xl mx-auto overflow-hidden">
-        {[
-          { label: "Cadets", value: String(teamCount.Cadets) },
-          { label: "Juniors", value: String(teamCount.Juniors) },
-          { label: "Seniors", value: String(teamCount.Seniors) },
-          { label: t.club.ourTeams, value: String((club.teams ?? []).length) },
-        ].map((s, i) => (
-          <div key={s.label} className={`py-4 sm:py-5 text-center border-white/10 ${i % 2 === 0 ? "border-r" : "sm:border-r"} ${i < 2 ? "border-b sm:border-b-0" : ""} last:border-r-0`}>
-            <p className="font-display font-black text-2xl md:text-3xl text-club leading-tight tabular-nums">{s.value}</p>
-            <p className="text-white/50 text-[11px] uppercase tracking-wide mt-1">{s.label}</p>
-          </div>
-        ))}
-      </div>
+      <TicketTiles
+        title={locale === "fr" ? `Billets ${club.acronym ?? club.name}` : `${club.acronym ?? club.name} tickets`}
+        tiles={[
+          { label: t.nav.billets, href: `/clubs/${club.slug}/billets`, image: club.hero },
+          ...CATEGORIES.map((c) => ({
+            label: t.categories[c],
+            href: `/clubs/${club.slug}/equipe/${c.toLowerCase()}`,
+            image: club.hero,
+          })),
+          { label: t.nav.boutique, href: `/clubs/${club.slug}/boutique`, image: home?.products?.[0]?.image ?? club.hero },
+          { label: t.nav.classement, href: `/clubs/${club.slug}/classement`, image: club.hero },
+          { label: t.nav.palmares, href: `/clubs/${club.slug}/palmares`, image: club.hero },
+          { label: t.nav.photos, href: `/clubs/${club.slug}/photos`, image: club.hero },
+        ]}
+      />
+
+      <StoriesRow
+        title={locale === "fr" ? "Stories" : "Stories"}
+        fallbackImage={club.hero || "/images/jag-hero.png"}
+        items={(home?.featured_news ?? []).slice(4).map((a) => ({
+          id: a.id,
+          title: a.titre,
+          image: a.image,
+          date: a.datePublication,
+          href: `/clubs/${club.slug}/actualites`,
+        }))}
+      />
+
+      <ShopRow products={home?.products ?? []} clubSlug={club.slug} />
+
+      <MembershipBanner
+        image={club.hero || "/images/jag-hero.png"}
+        title={locale === "fr" ? `Vivez ${club.acronym ?? club.name} de l'intérieur` : `Live ${club.acronym ?? club.name} from the inside`}
+        text={locale === "fr" ? "Billets, boutique officielle, actualités et résultats : tout le club au même endroit." : "Tickets, official shop, news and results: the whole club in one place."}
+        cta={t.nav.billets}
+        href={`/clubs/${club.slug}/billets`}
+      />
+
+      <PlayersCarousel players={home?.players ?? []} href={`/clubs/${club.slug}/equipe/seniors`} />
+
+      <ResultsStrip results={home?.latest_results ?? []} club={club.acronym ?? club.name} clubSlug={club.slug} />
+
+      <PalmaresStrip palmares={home?.palmares ?? []} href={`/clubs/${club.slug}/palmares`} />
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-16 md:py-20">
 
@@ -175,7 +200,7 @@ export default function ClubPage() {
                 <Link
                   key={cat}
                   href={`/clubs/${club.slug}/equipe/${cat.toLowerCase()}`}
-                  className="group block bg-card border border-border p-5 hover:border-club/50 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200"
+                  className="group block bg-card border border-border rounded-2xl p-5 hover:border-club/50 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200"
                 >
                   <div className="w-11 h-11 flex items-center justify-center mb-4 font-display font-black text-base text-white bg-club">
                     {cat[0]}
@@ -194,6 +219,9 @@ export default function ClubPage() {
             })}
           </div>
         </section>
+      </div>
+
+      </Panel>
       </div>
 
       <ClubFooter

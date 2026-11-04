@@ -3,6 +3,7 @@
 import { use, useEffect, useState } from "react";
 import Image from "next/image";
 import Navbar from "@/components/Navbar";
+import { Panel } from "@/components/home/sections";
 import { ClubPageHero } from "@/components/ClubPageHero";
 import { ClubFooter } from "@/components/Footer";
 import { useClubBrand, clubVars } from "@/lib/club-brand";
@@ -55,10 +56,13 @@ export default function BoutiquePage({ params }: { params: Promise<{ clubId: str
   const filtered = activeCategory === "all" ? products : products.filter((p) => p.category === activeCategory);
 
   return (
-    <div className="min-h-screen bg-background" style={clubVars(club)}>
+    <div className="min-h-screen site-bg" style={clubVars(club)}>
       <Navbar />
 
       <ClubPageHero clubId={clubId} club={club} label={t.shop.title} />
+
+      <div className="-mt-8 relative">
+      <Panel className="pb-6">
 
       {/* Trust badges */}
       <div className="border-b border-border bg-card">
@@ -77,7 +81,7 @@ export default function BoutiquePage({ params }: { params: Promise<{ clubId: str
             <button
               key={cat}
               onClick={() => setActiveCategory(cat)}
-              className={`px-4 py-1.5 rounded-sm text-sm font-semibold border transition-colors ${
+              className={`px-5 py-2 rounded-full text-sm font-semibold border transition-colors ${
                 activeCategory === cat
                   ? "text-white border-transparent"
                   : "border-border text-muted-foreground hover:text-foreground hover:border-foreground/30"
@@ -98,7 +102,7 @@ export default function BoutiquePage({ params }: { params: Promise<{ clubId: str
           {filtered.map((product) => (
             <div
               key={product.id}
-              className="group bg-card border border-border rounded-sm overflow-hidden hover:shadow-md transition-shadow"
+              className="group bg-card border border-border rounded-2xl overflow-hidden hover:shadow-lg transition-shadow"
             >
               {/* Image */}
               <div className="relative aspect-square bg-muted overflow-hidden">
@@ -111,14 +115,14 @@ export default function BoutiquePage({ params }: { params: Promise<{ clubId: str
                 <div className="absolute top-2 left-2 flex flex-col gap-1">
                   {product.isNew && (
                     <span
-                      className="text-white text-[10px] font-black px-1.5 py-0.5 rounded-sm"
+                      className="text-white text-[10px] font-black px-2 py-0.5 rounded-full"
                       style={{ backgroundColor: club.color }}
                     >
                       {t.shop.newBadge}
                     </span>
                   )}
                   {product.isSale && (
-                    <span className="bg-foreground text-background text-[10px] font-black px-1.5 py-0.5 rounded-sm">
+                    <span className="bg-foreground text-background text-[10px] font-black px-2 py-0.5 rounded-full">
                       {t.shop.saleLabel}
                     </span>
                   )}
@@ -150,7 +154,7 @@ export default function BoutiquePage({ params }: { params: Promise<{ clubId: str
                     )}
                   </div>
                   <button
-                    className="flex items-center gap-1 text-white text-xs font-bold px-2.5 py-1.5 rounded-sm transition-opacity hover:opacity-85 shrink-0"
+                    className="flex items-center gap-1 text-white text-xs font-bold px-3 py-2 rounded-lg transition-opacity hover:opacity-85 shrink-0"
                     style={{ backgroundColor: club.color }}
                   >
                     <ShoppingBag size={11} />
@@ -161,6 +165,9 @@ export default function BoutiquePage({ params }: { params: Promise<{ clubId: str
             </div>
           ))}
         </div>
+      </div>
+
+      </Panel>
       </div>
 
       <ClubFooter clubId={clubId} club={club} />
