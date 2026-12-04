@@ -209,7 +209,7 @@ export default function AdminDashboardPage() {
 
   return (
     <div className="space-y-5">
-      <section className="bg-white border border-slate-200 rounded-xl p-5 sm:p-6">
+      <section className="bg-white border border-slate-200 rounded-md p-5 sm:p-6">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div>
             <p className="text-xs uppercase tracking-wide text-slate-500">Vue metier</p>
@@ -228,7 +228,7 @@ export default function AdminDashboardPage() {
                 <Link
                   key={action.label}
                   href={action.href}
-                  className="inline-flex items-center gap-2 rounded-md border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                  className="inline-flex items-center gap-2 rounded-md border border-slate-300 bg-white px-3 h-9 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition"
                 >
                   <Plus size={13} />
                   <Icon size={14} />
@@ -241,7 +241,7 @@ export default function AdminDashboardPage() {
       </section>
 
       {error && (
-        <div className="bg-red-50 border border-red-200 rounded-lg p-3 text-sm text-red-700">{error}</div>
+        <div className="bg-red-50 border border-red-200 rounded-md p-3 text-sm text-red-700">{error}</div>
       )}
 
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -249,7 +249,7 @@ export default function AdminDashboardPage() {
           <Link
             key={card.label}
             href={card.href}
-            className="bg-white border border-slate-200 rounded-xl p-4 hover:border-slate-300 transition-colors"
+            className="bg-white border border-slate-200 rounded-md p-4 hover:border-slate-300 hover:shadow-sm transition"
           >
             <p className="text-xs text-slate-500">{card.label}</p>
             <p className="text-2xl font-bold text-slate-900 mt-2">{loading ? "..." : card.value}</p>
@@ -259,7 +259,7 @@ export default function AdminDashboardPage() {
       </section>
 
       <section className="grid gap-4 xl:grid-cols-3">
-        <div className="xl:col-span-2 bg-white border border-slate-200 rounded-xl p-4 sm:p-5">
+        <div className="xl:col-span-2 bg-white border border-slate-200 rounded-md p-4 sm:p-5">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-3">
             <div>
               <p className="text-xs uppercase tracking-wide text-slate-500">Evolution</p>
@@ -318,7 +318,7 @@ export default function AdminDashboardPage() {
           </ChartContainer>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-xl p-4 sm:p-5">
+        <div className="bg-white border border-slate-200 rounded-md p-4 sm:p-5">
           <p className="text-xs uppercase tracking-wide text-slate-500">Comparatif volume</p>
           <h3 className="text-sm font-semibold text-slate-900 mb-3">Total actuel</h3>
 

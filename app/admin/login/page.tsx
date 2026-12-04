@@ -45,7 +45,7 @@ export default function AdminLoginPage() {
   }
 
   const input =
-    "w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0d0d3b]/40 focus:bg-white transition";
+    "w-full rounded-md border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0d0d3b]/40 focus:bg-white transition";
 
   return (
     <div className="min-h-screen grid lg:grid-cols-12">
@@ -71,8 +71,8 @@ export default function AdminLoginPage() {
 
           <div>
             <div className="flex items-center gap-5 mb-8">
-              <Image src="/images/jag-logo.png" alt="JAG" width={88} height={88} className="h-20 w-20 rounded-full object-cover bg-white/10 ring-2 ring-white/40" />
-              <Image src="/images/atletico-logo.png" alt="Atlético" width={88} height={88} className="h-20 w-20 rounded-full object-cover bg-white/10 ring-2 ring-white/40" />
+              <Image src="/images/jag-logo.png" alt="JAG" width={88} height={88} className="h-20 w-20 rounded-md object-cover bg-white/10 ring-2 ring-white/40" />
+              <Image src="/images/atletico-logo.png" alt="Atlético" width={88} height={88} className="h-20 w-20 rounded-md object-cover bg-white/10 ring-2 ring-white/40" />
             </div>
             <h2 className="font-display font-black uppercase leading-[0.92] tracking-tight text-6xl xl:text-7xl max-w-xl text-balance">
               Jaguar Académie Guinée <span style={{ color: "#fcc22b" }}>&amp;</span> Atlético de Colèah
@@ -87,11 +87,11 @@ export default function AdminLoginPage() {
       {/* ── 5/12 : carte du formulaire ────────────────────── */}
       <main className="lg:col-span-5 flex flex-col items-center justify-center bg-slate-100 p-4 sm:p-8 min-h-screen">
         <div className="lg:hidden flex items-center gap-3 mb-6">
-          <Image src="/images/jag-logo.png" alt="JAG" width={44} height={44} className="h-11 w-11 rounded-full object-cover" />
-          <Image src="/images/atletico-logo.png" alt="Atlético" width={44} height={44} className="h-11 w-11 rounded-full object-cover" />
+          <Image src="/images/jag-logo.png" alt="JAG" width={44} height={44} className="h-11 w-11 rounded-md object-cover" />
+          <Image src="/images/atletico-logo.png" alt="Atlético" width={44} height={44} className="h-11 w-11 rounded-md object-cover" />
         </div>
 
-        <div className="w-full max-w-md bg-white rounded-[2rem] p-8 sm:p-10 shadow-xl border border-slate-200/70">
+        <div className="w-full max-w-md bg-white rounded-md p-8 sm:p-10 shadow-xl border border-slate-200/70">
           <h1 className="font-display font-black uppercase text-4xl leading-none text-[#0d0d3b]">Espace administrateur</h1>
           <p className="text-sm text-slate-500 mt-3 mb-8">Connectez-vous pour gérer les clubs, matchs, actualités et billetterie.</p>
 
@@ -125,7 +125,7 @@ export default function AdminLoginPage() {
 
             <button
               type="submit"
-              className="w-full rounded-xl py-3.5 text-sm font-extrabold uppercase tracking-wide text-[#0d0d3b] hover:brightness-95 transition disabled:opacity-60"
+              className="w-full rounded-md py-3.5 text-sm font-extrabold uppercase tracking-wide text-[#0d0d3b] hover:brightness-95 transition disabled:opacity-60"
               style={{ background: "#fcc22b" }}
               disabled={pending}
             >
@@ -134,7 +134,7 @@ export default function AdminLoginPage() {
           </form>
 
           {error && (
-            <p role="alert" className="mt-4 rounded-xl bg-red-50 text-red-700 text-xs px-4 py-3">
+            <p role="alert" className="mt-4 rounded-md bg-red-50 text-red-700 text-xs px-4 py-3">
               {error}
             </p>
           )}

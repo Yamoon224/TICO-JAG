@@ -13,11 +13,13 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Plus, Search } from "lucide-react";
+import { ADMIN_RESOURCE_LABELS } from "@/components/admin/admin-config";
+import { adminBtn, adminCard, adminInput, adminModal } from "@/components/admin/admin-ui";
+import { Inbox, Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
 type ResourceRecord = Record<string, unknown>;
-const inputClass = "w-full border border-slate-300 rounded-md px-3 py-2 text-sm bg-white";
+const inputClass = adminInput;
 
 function asString(value: unknown): string {
   if (typeof value === "string") return value;
@@ -732,7 +734,7 @@ export function AdminEntityManager({ resource }: { resource: AdminResourceName }
           <input className={inputClass} placeholder="Facebook URL" value={clubForm.facebook} onChange={(e) => setClubForm({ ...clubForm, facebook: e.target.value })} />
           <input className={inputClass} placeholder="YouTube URL" value={clubForm.youtube} onChange={(e) => setClubForm({ ...clubForm, youtube: e.target.value })} />
           <input className={inputClass} placeholder="Instagram URL" value={clubForm.instagram} onChange={(e) => setClubForm({ ...clubForm, instagram: e.target.value })} />
-          <textarea className={`${inputClass} md:col-span-2`} rows={4} placeholder="Description" value={clubForm.description} onChange={(e) => setClubForm({ ...clubForm, description: e.target.value })} />
+          <textarea className={`${inputClass} h-auto py-2 md:col-span-2`} rows={4} placeholder="Description" value={clubForm.description} onChange={(e) => setClubForm({ ...clubForm, description: e.target.value })} />
         </div>
       );
     }
@@ -780,7 +782,7 @@ export function AdminEntityManager({ resource }: { resource: AdminResourceName }
           <input className={inputClass} placeholder="Annee" type="number" value={palmaresForm.year} onChange={(e) => setPalmaresForm({ ...palmaresForm, year: e.target.value })} />
           <input className={`${inputClass} md:col-span-2`} placeholder="Competition" value={palmaresForm.competition} onChange={(e) => setPalmaresForm({ ...palmaresForm, competition: e.target.value })} />
           <input className={inputClass} placeholder="Rang (1er, 2eme, Participant...)" value={palmaresForm.rank} onChange={(e) => setPalmaresForm({ ...palmaresForm, rank: e.target.value })} />
-          <textarea className={`${inputClass} md:col-span-2`} rows={3} placeholder="Description" value={palmaresForm.description} onChange={(e) => setPalmaresForm({ ...palmaresForm, description: e.target.value })} />
+          <textarea className={`${inputClass} h-auto py-2 md:col-span-2`} rows={3} placeholder="Description" value={palmaresForm.description} onChange={(e) => setPalmaresForm({ ...palmaresForm, description: e.target.value })} />
         </div>
       );
     }
@@ -814,7 +816,7 @@ export function AdminEntityManager({ resource }: { resource: AdminResourceName }
           <input className={inputClass} placeholder="Slug" value={newsForm.slug} onChange={(e) => setNewsForm({ ...newsForm, slug: e.target.value })} />
           <input className={`${inputClass} md:col-span-2`} placeholder="Titre" value={newsForm.title} onChange={(e) => setNewsForm({ ...newsForm, title: e.target.value })} />
           <input className={`${inputClass} md:col-span-2`} placeholder="Extrait" value={newsForm.excerpt} onChange={(e) => setNewsForm({ ...newsForm, excerpt: e.target.value })} />
-          <textarea className={`${inputClass} md:col-span-2`} rows={5} placeholder="Contenu" value={newsForm.content} onChange={(e) => setNewsForm({ ...newsForm, content: e.target.value })} />
+          <textarea className={`${inputClass} h-auto py-2 md:col-span-2`} rows={5} placeholder="Contenu" value={newsForm.content} onChange={(e) => setNewsForm({ ...newsForm, content: e.target.value })} />
           <input className={inputClass} placeholder="Image" value={newsForm.image} onChange={(e) => setNewsForm({ ...newsForm, image: e.target.value })} />
           <input className={inputClass} placeholder="Categorie" value={newsForm.category} onChange={(e) => setNewsForm({ ...newsForm, category: e.target.value })} />
           <input className={inputClass} type="date" value={newsForm.published_at} onChange={(e) => setNewsForm({ ...newsForm, published_at: e.target.value })} />
@@ -996,75 +998,98 @@ export function AdminEntityManager({ resource }: { resource: AdminResourceName }
     setPage(1);
   }, [search, sortKey, sortDir, resource]);
 
+  const resourceLabel = ADMIN_RESOURCE_LABELS[resource] ?? "Enregistrements";
+
   return (
-    <div className="space-y-5">
-      {(message || (error && !formOpen)) && (
-        <div className="space-y-1">
-          {message && <p className="text-xs text-emerald-600">{message}</p>}
-          {error && !formOpen && <p className="text-xs text-red-600">{error}</p>}
+    <div className="space-y-4">
+      {(message || (error && !formOpen && deleteTarget === null)) && (
+        <div
+          role={error ? "alert" : "status"}
+          className={`rounded-md border px-4 py-2.5 text-sm ${
+            error && !message ? "border-red-200 bg-red-50 text-red-700" : "border-emerald-200 bg-emerald-50 text-emerald-700"
+          }`}
+        >
+          {message || error}
         </div>
       )}
 
-      <section className="bg-white border border-slate-200 rounded-xl p-4 sm:p-5">
-        <div className="flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between mb-4">
-          <h2 className="text-sm font-semibold text-slate-900">Tableau des enregistrements</h2>
-          <button
-            onClick={openCreate}
-            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-md bg-emerald-600 text-white text-xs font-semibold"
-          >
-            <Plus size={14} /> Ajouter
-          </button>
-          <div className="relative w-full sm:w-80">
-            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-            <input
-              className="w-full pl-8 pr-3 py-2 border border-slate-300 rounded-md text-sm"
-              placeholder="Rechercher..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-            />
+      <section className={adminCard}>
+        <div className="flex flex-col gap-3 border-b border-slate-200 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+          <div>
+            <h2 className="text-base font-semibold text-slate-900">{resourceLabel}</h2>
+            <p className="text-xs text-slate-500">
+              {tableRows.length} element{tableRows.length > 1 ? "s" : ""}
+            </p>
+          </div>
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+            <div className="relative sm:w-72">
+              <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+              <input className={`${adminInput} pl-9`} placeholder="Rechercher..." value={search} onChange={(e) => setSearch(e.target.value)} />
+            </div>
+            <button onClick={() => void loadRecords()} disabled={loading} className={adminBtn.outline}>
+              Actualiser
+            </button>
+            <button onClick={openCreate} className={adminBtn.accent}>
+              <Plus size={15} /> Ajouter
+            </button>
           </div>
         </div>
 
-        <div className="overflow-auto border border-slate-200 rounded-lg">
+        <div className="overflow-x-auto">
           <table className="w-full min-w-[540px] text-sm">
-            <thead className="bg-slate-50 text-slate-600">
+            <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
               <tr>
-                <th className="text-left px-3 py-2">
+                <th className="w-20 px-4 py-3 text-left">
                   <button
-                    className="font-semibold"
+                    className="font-semibold uppercase hover:text-slate-900"
                     onClick={() => {
                       setSortKey("id");
                       setSortDir(sortKey === "id" && sortDir === "asc" ? "desc" : "asc");
                     }}
                   >
-                    ID
+                    ID {sortKey === "id" ? (sortDir === "asc" ? "↑" : "↓") : ""}
                   </button>
                 </th>
-                <th className="text-left px-3 py-2">
+                <th className="px-4 py-3 text-left">
                   <button
-                    className="font-semibold"
+                    className="font-semibold uppercase hover:text-slate-900"
                     onClick={() => {
                       setSortKey("summary");
                       setSortDir(sortKey === "summary" && sortDir === "asc" ? "desc" : "asc");
                     }}
                   >
-                    Resume
+                    Resume {sortKey === "summary" ? (sortDir === "asc" ? "↑" : "↓") : ""}
                   </button>
                 </th>
-                <th className="text-left px-3 py-2 font-semibold">Actions</th>
+                <th className="w-28 px-4 py-3 text-right font-semibold">Actions</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody className="divide-y divide-slate-100">
               {pagedRows.map((record, index) => {
                 const id = extractId(record);
                 return (
-                  <tr key={id ?? `${resource}-${index}`} className="border-t border-slate-100">
-                    <td className="px-3 py-2 text-slate-700">{id ?? "-"}</td>
-                    <td className="px-3 py-2 text-slate-900 max-w-[280px] break-words">{summary(record)}</td>
-                    <td className="px-3 py-2">
-                      <div className="flex flex-wrap gap-2">
-                        <button onClick={() => openEdit(record)} className="px-2 py-1 text-xs rounded border border-slate-300 hover:bg-slate-50">Modifier</button>
-                        {id && <button onClick={() => { setError(""); setMessage(""); setDeleteTarget(record); }} className="px-2 py-1 text-xs rounded bg-red-600 text-white">Suppr.</button>}
+                  <tr key={id ?? `${resource}-${index}`} className="transition-colors hover:bg-slate-50/80">
+                    <td className="px-4 py-3 tabular-nums text-slate-500">{id ?? "-"}</td>
+                    <td className="max-w-[420px] break-words px-4 py-3 font-medium text-slate-900">{summary(record)}</td>
+                    <td className="px-4 py-3">
+                      <div className="flex justify-end gap-1.5">
+                        <button onClick={() => openEdit(record)} className={adminBtn.icon} aria-label="Modifier" title="Modifier">
+                          <Pencil size={14} />
+                        </button>
+                        {id && (
+                          <button
+                            onClick={() => {
+                              setError("");
+                              setMessage("");
+                              setDeleteTarget(record);
+                            }}
+                            className={adminBtn.iconDanger}
+                            aria-label="Supprimer"
+                            title="Supprimer"
+                          >
+                            <Trash2 size={14} />
+                          </button>
+                        )}
                       </div>
                     </td>
                   </tr>
@@ -1072,8 +1097,14 @@ export function AdminEntityManager({ resource }: { resource: AdminResourceName }
               })}
               {pagedRows.length === 0 && (
                 <tr>
-                  <td className="px-3 py-4 text-center text-slate-500" colSpan={3}>
-                    Aucun enregistrement
+                  <td colSpan={3} className="px-4 py-14 text-center">
+                    <Inbox className="mx-auto mb-2 text-slate-300" size={32} />
+                    <p className="text-sm font-medium text-slate-600">{loading ? "Chargement..." : "Aucun enregistrement"}</p>
+                    {!loading && (
+                      <button onClick={openCreate} className={`${adminBtn.outline} mt-3`}>
+                        <Plus size={14} /> Ajouter le premier
+                      </button>
+                    )}
                   </td>
                 </tr>
               )}
@@ -1081,23 +1112,15 @@ export function AdminEntityManager({ resource }: { resource: AdminResourceName }
           </table>
         </div>
 
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between mt-3 text-xs text-slate-500">
+        <div className="flex flex-col gap-2 border-t border-slate-200 px-4 py-3 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-5">
           <p>
-            {tableRows.length} element(s) • page {currentPage}/{totalPages}
+            Page {currentPage} sur {totalPages}
           </p>
           <div className="flex gap-2">
-            <button
-              onClick={() => setPage((p) => Math.max(1, p - 1))}
-              disabled={currentPage <= 1}
-              className="px-2 py-1 border border-slate-300 rounded disabled:opacity-50"
-            >
+            <button onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={currentPage <= 1} className={adminBtn.outline}>
               Precedent
             </button>
-            <button
-              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-              disabled={currentPage >= totalPages}
-              className="px-2 py-1 border border-slate-300 rounded disabled:opacity-50"
-            >
+            <button onClick={() => setPage((p) => Math.min(totalPages, p + 1))} disabled={currentPage >= totalPages} className={adminBtn.outline}>
               Suivant
             </button>
           </div>
@@ -1114,31 +1137,27 @@ export function AdminEntityManager({ resource }: { resource: AdminResourceName }
           }
         }}
       >
-        <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>{editingId !== null ? "Modifier l'enregistrement" : "Nouvel enregistrement"}</DialogTitle>
-            <DialogDescription>
-              {editingId !== null ? `Edition ID: ${editingId}` : "Renseignez les champs puis enregistrez."}
+        <DialogContent className={`${adminModal} sm:max-w-2xl max-h-[90vh] flex flex-col`}>
+          <DialogHeader className="border-b border-slate-200 bg-slate-50 px-6 py-4 text-left">
+            <DialogTitle className="text-base">{editingId !== null ? "Modifier l'enregistrement" : "Nouvel enregistrement"}</DialogTitle>
+            <DialogDescription className="text-xs">
+              {editingId !== null ? `ID ${editingId} · ${resourceLabel}` : `${resourceLabel} · renseignez les champs puis enregistrez.`}
             </DialogDescription>
           </DialogHeader>
 
-          {renderForm()}
+          <div className="flex-1 overflow-y-auto px-6 py-5">{renderForm()}</div>
 
-          {error && <p className="text-xs text-red-600">{error}</p>}
+          {error && (
+            <p role="alert" className="mx-6 mb-3 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+              {error}
+            </p>
+          )}
 
-          <DialogFooter>
-            <button
-              onClick={() => setFormOpen(false)}
-              disabled={loading}
-              className="px-4 py-2 rounded-md border border-slate-300 text-xs font-semibold hover:bg-slate-50"
-            >
+          <DialogFooter className="border-t border-slate-200 bg-slate-50 px-6 py-3">
+            <button onClick={() => setFormOpen(false)} disabled={loading} className={adminBtn.outline}>
               Annuler
             </button>
-            <button
-              onClick={() => void (editingId !== null ? handleUpdate() : handleCreate())}
-              disabled={loading}
-              className="px-4 py-2 rounded-md bg-emerald-600 text-white text-xs font-semibold disabled:opacity-60"
-            >
+            <button onClick={() => void (editingId !== null ? handleUpdate() : handleCreate())} disabled={loading} className={adminBtn.primary}>
               {loading ? "Enregistrement..." : editingId !== null ? "Mettre a jour" : "Creer"}
             </button>
           </DialogFooter>
@@ -1146,16 +1165,25 @@ export function AdminEntityManager({ resource }: { resource: AdminResourceName }
       </Dialog>
 
       <AlertDialog open={deleteTarget !== null} onOpenChange={(open) => !open && setDeleteTarget(null)}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
+        <AlertDialogContent className={`${adminModal} sm:max-w-md`}>
+          <AlertDialogHeader className="px-6 pt-6 text-left">
+            <div className="mb-1 flex size-10 items-center justify-center rounded-md bg-red-50 text-red-600">
+              <Trash2 size={18} />
+            </div>
             <AlertDialogTitle>Supprimer cet enregistrement ?</AlertDialogTitle>
             <AlertDialogDescription>
-              {deleteTarget ? summary(deleteTarget) : ""} sera supprime definitivement. Cette action est irreversible.
+              <span className="font-medium text-slate-700">{deleteTarget ? summary(deleteTarget) : ""}</span> sera supprime definitivement. Cette action est irreversible.
             </AlertDialogDescription>
-            {error && <p className="text-xs text-red-600">{error}</p>}
+            {error && (
+              <p role="alert" className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+                {error}
+              </p>
+            )}
           </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel disabled={loading}>Annuler</AlertDialogCancel>
+          <AlertDialogFooter className="mt-5 border-t border-slate-200 bg-slate-50 px-6 py-3">
+            <AlertDialogCancel disabled={loading} className={adminBtn.outline}>
+              Annuler
+            </AlertDialogCancel>
             <AlertDialogAction
               disabled={loading}
               onClick={(e) => {
@@ -1163,7 +1191,7 @@ export function AdminEntityManager({ resource }: { resource: AdminResourceName }
                 const id = deleteTarget ? extractId(deleteTarget) : null;
                 if (id) void handleDelete(id);
               }}
-              className="bg-red-600 text-white hover:bg-red-700"
+              className={adminBtn.danger}
             >
               {loading ? "Suppression..." : "Supprimer"}
             </AlertDialogAction>
