@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { ADMIN_RESOURCE_LABELS } from "@/components/admin/admin-config";
+import { SearchSelect } from "@/components/admin/search-select";
 import { adminBtn, adminCard, adminInput, adminModal } from "@/components/admin/admin-ui";
 import { Inbox, Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
@@ -742,12 +743,7 @@ export function AdminEntityManager({ resource }: { resource: AdminResourceName }
     if (resource === "players") {
       return (
         <div className="grid md:grid-cols-2 gap-3">
-          <select className={inputClass} value={playerForm.team_id} onChange={(e) => setPlayerForm({ ...playerForm, team_id: e.target.value })}>
-            <option value="">Selectionner une equipe</option>
-            {teamOptions.map((team) => (
-              <option key={team.id} value={team.id}>{team.label}</option>
-            ))}
-          </select>
+          <SearchSelect value={playerForm.team_id} onChange={(v) => setPlayerForm({ ...playerForm, team_id: v })} options={teamOptions.map((t) => ({ value: String(t.id), label: t.label }))} placeholder="Selectionner une equipe" />
           <input className={inputClass} placeholder="Numero" type="number" value={playerForm.number} onChange={(e) => setPlayerForm({ ...playerForm, number: e.target.value })} />
           <input className={inputClass} placeholder="Prenom" value={playerForm.first_name} onChange={(e) => setPlayerForm({ ...playerForm, first_name: e.target.value })} />
           <input className={inputClass} placeholder="Nom" value={playerForm.last_name} onChange={(e) => setPlayerForm({ ...playerForm, last_name: e.target.value })} />
@@ -773,12 +769,7 @@ export function AdminEntityManager({ resource }: { resource: AdminResourceName }
     if (resource === "palmares") {
       return (
         <div className="grid md:grid-cols-2 gap-3">
-          <select className={inputClass} value={palmaresForm.club_id} onChange={(e) => setPalmaresForm({ ...palmaresForm, club_id: e.target.value })}>
-            <option value="">Selectionner un club</option>
-            {clubOptions.map((club) => (
-              <option key={club.id} value={club.id}>{club.name}</option>
-            ))}
-          </select>
+          <SearchSelect value={palmaresForm.club_id} onChange={(v) => setPalmaresForm({ ...palmaresForm, club_id: v })} options={clubOptions.map((c) => ({ value: String(c.id), label: c.name }))} placeholder="Selectionner un club" />
           <input className={inputClass} placeholder="Annee" type="number" value={palmaresForm.year} onChange={(e) => setPalmaresForm({ ...palmaresForm, year: e.target.value })} />
           <input className={`${inputClass} md:col-span-2`} placeholder="Competition" value={palmaresForm.competition} onChange={(e) => setPalmaresForm({ ...palmaresForm, competition: e.target.value })} />
           <input className={inputClass} placeholder="Rang (1er, 2eme, Participant...)" value={palmaresForm.rank} onChange={(e) => setPalmaresForm({ ...palmaresForm, rank: e.target.value })} />
@@ -791,12 +782,7 @@ export function AdminEntityManager({ resource }: { resource: AdminResourceName }
       return (
         <div className="grid md:grid-cols-2 gap-3">
           <input className={inputClass} placeholder="ID du match" type="number" value={ticketForm.club_match_id} onChange={(e) => setTicketForm({ ...ticketForm, club_match_id: e.target.value })} />
-          <select className={inputClass} value={ticketForm.type} onChange={(e) => setTicketForm({ ...ticketForm, type: e.target.value })}>
-            <option value="Tribune">Tribune</option>
-            <option value="Pelouse">Pelouse</option>
-            <option value="VIP">VIP</option>
-            <option value="Loge">Loge</option>
-          </select>
+          <SearchSelect value={ticketForm.type} onChange={(v) => setTicketForm({ ...ticketForm, type: v })} options={[{ value: "Tribune", label: "Tribune" }, { value: "Pelouse", label: "Pelouse" }, { value: "VIP", label: "VIP" }, { value: "Loge", label: "Loge" }]} />
           <input className={inputClass} placeholder="Prix (ex: 20 000 GNF)" value={ticketForm.price} onChange={(e) => setTicketForm({ ...ticketForm, price: e.target.value })} />
           <input className={inputClass} placeholder="Places disponibles" type="number" value={ticketForm.available} onChange={(e) => setTicketForm({ ...ticketForm, available: e.target.value })} />
           <input className={inputClass} placeholder="Places totales" type="number" value={ticketForm.total} onChange={(e) => setTicketForm({ ...ticketForm, total: e.target.value })} />
@@ -807,12 +793,7 @@ export function AdminEntityManager({ resource }: { resource: AdminResourceName }
     if (resource === "news") {
       return (
         <div className="grid md:grid-cols-2 gap-3">
-          <select className={inputClass} value={newsForm.club_id} onChange={(e) => setNewsForm({ ...newsForm, club_id: e.target.value })}>
-            <option value="">Selectionner un club</option>
-            {clubOptions.map((club) => (
-              <option key={club.id} value={club.id}>{club.name}</option>
-            ))}
-          </select>
+          <SearchSelect value={newsForm.club_id} onChange={(v) => setNewsForm({ ...newsForm, club_id: v })} options={clubOptions.map((c) => ({ value: String(c.id), label: c.name }))} placeholder="Selectionner un club" />
           <input className={inputClass} placeholder="Slug" value={newsForm.slug} onChange={(e) => setNewsForm({ ...newsForm, slug: e.target.value })} />
           <input className={`${inputClass} md:col-span-2`} placeholder="Titre" value={newsForm.title} onChange={(e) => setNewsForm({ ...newsForm, title: e.target.value })} />
           <input className={`${inputClass} md:col-span-2`} placeholder="Extrait" value={newsForm.excerpt} onChange={(e) => setNewsForm({ ...newsForm, excerpt: e.target.value })} />
@@ -831,27 +812,16 @@ export function AdminEntityManager({ resource }: { resource: AdminResourceName }
     if (resource === "matches") {
       return (
         <div className="grid md:grid-cols-2 gap-3">
-          <select className={inputClass} value={matchForm.club_id} onChange={(e) => setMatchForm({ ...matchForm, club_id: e.target.value })}>
-            <option value="">Selectionner un club</option>
-            {clubOptions.map((club) => (
-              <option key={club.id} value={club.id}>{club.name}</option>
-            ))}
-          </select>
+          <SearchSelect value={matchForm.club_id} onChange={(v) => setMatchForm({ ...matchForm, club_id: v })} options={clubOptions.map((c) => ({ value: String(c.id), label: c.name }))} placeholder="Selectionner un club" />
           <input className={inputClass} placeholder="Categorie" value={matchForm.category} onChange={(e) => setMatchForm({ ...matchForm, category: e.target.value })} />
           <input className={inputClass} placeholder="Adversaire" value={matchForm.opponent} onChange={(e) => setMatchForm({ ...matchForm, opponent: e.target.value })} />
           <input className={inputClass} placeholder="Competition" value={matchForm.competition} onChange={(e) => setMatchForm({ ...matchForm, competition: e.target.value })} />
           <input className={inputClass} type="date" value={matchForm.match_date} onChange={(e) => setMatchForm({ ...matchForm, match_date: e.target.value })} />
           <input className={inputClass} placeholder="Heure" value={matchForm.match_time} onChange={(e) => setMatchForm({ ...matchForm, match_time: e.target.value })} />
           <input className={inputClass} placeholder="Journee" value={matchForm.day_label} onChange={(e) => setMatchForm({ ...matchForm, day_label: e.target.value })} />
-          <select className={inputClass} value={matchForm.venue} onChange={(e) => setMatchForm({ ...matchForm, venue: e.target.value })}>
-            <option value="home">Domicile</option>
-            <option value="away">Exterieur</option>
-          </select>
+          <SearchSelect value={matchForm.venue} onChange={(v) => setMatchForm({ ...matchForm, venue: v })} options={[{ value: "home", label: "Domicile" }, { value: "away", label: "Exterieur" }]} />
           <input className={inputClass} placeholder="Stade" value={matchForm.stadium} onChange={(e) => setMatchForm({ ...matchForm, stadium: e.target.value })} />
-          <select className={inputClass} value={matchForm.status} onChange={(e) => setMatchForm({ ...matchForm, status: e.target.value as "scheduled" | "completed" })}>
-            <option value="scheduled">Programme</option>
-            <option value="completed">Termine</option>
-          </select>
+          <SearchSelect value={matchForm.status} onChange={(v) => setMatchForm({ ...matchForm, status: v as "scheduled" | "completed" })} options={[{ value: "scheduled", label: "Programme" }, { value: "completed", label: "Termine" }]} />
           <input className={inputClass} placeholder="Score club" type="number" value={matchForm.club_score} onChange={(e) => setMatchForm({ ...matchForm, club_score: e.target.value })} />
           <input className={inputClass} placeholder="Score adversaire" type="number" value={matchForm.opponent_score} onChange={(e) => setMatchForm({ ...matchForm, opponent_score: e.target.value })} />
         </div>
@@ -861,12 +831,7 @@ export function AdminEntityManager({ resource }: { resource: AdminResourceName }
     if (resource === "programme") {
       return (
         <div className="grid md:grid-cols-2 gap-3">
-          <select className={inputClass} value={progForm.club_id} onChange={(e) => setProgForm({ ...progForm, club_id: e.target.value })}>
-            <option value="">Selectionner un club</option>
-            {clubOptions.map((club) => (
-              <option key={club.id} value={club.id}>{club.name}</option>
-            ))}
-          </select>
+          <SearchSelect value={progForm.club_id} onChange={(v) => setProgForm({ ...progForm, club_id: v })} options={clubOptions.map((c) => ({ value: String(c.id), label: c.name }))} placeholder="Selectionner un club" />
           <input className={inputClass} placeholder="Competition (ex: Ligua)" value={progForm.competition} onChange={(e) => setProgForm({ ...progForm, competition: e.target.value })} />
           <input className={inputClass} placeholder="Saison (ex: 2026-2027)" value={progForm.season} onChange={(e) => setProgForm({ ...progForm, season: e.target.value })} />
           <input className={inputClass} placeholder="Journee (ex: J6)" value={progForm.day_label} onChange={(e) => setProgForm({ ...progForm, day_label: e.target.value })} />
@@ -886,23 +851,12 @@ export function AdminEntityManager({ resource }: { resource: AdminResourceName }
     if (resource === "team-of-week") {
       return (
         <div className="grid md:grid-cols-2 gap-3">
-          <select className={inputClass} value={teamForm.club_id} onChange={(e) => setTeamForm({ ...teamForm, club_id: e.target.value })}>
-            <option value="">Selectionner un club</option>
-            {clubOptions.map((club) => (
-              <option key={club.id} value={club.id}>{club.name}</option>
-            ))}
-          </select>
+          <SearchSelect value={teamForm.club_id} onChange={(v) => setTeamForm({ ...teamForm, club_id: v })} options={clubOptions.map((c) => ({ value: String(c.id), label: c.name }))} placeholder="Selectionner un club" />
           <input className={inputClass} placeholder="Competition (ex: Ligua)" value={teamForm.competition} onChange={(e) => setTeamForm({ ...teamForm, competition: e.target.value })} />
           <input className={inputClass} placeholder="Categorie" value={teamForm.category} onChange={(e) => setTeamForm({ ...teamForm, category: e.target.value })} />
           <input className={inputClass} placeholder="Saison (ex: 2026-2027)" value={teamForm.season} onChange={(e) => setTeamForm({ ...teamForm, season: e.target.value })} />
           <input className={inputClass} placeholder="Journee (ex: 5eme journee)" value={teamForm.day_label} onChange={(e) => setTeamForm({ ...teamForm, day_label: e.target.value })} />
-          <select className={inputClass} value={teamForm.line} onChange={(e) => setTeamForm({ ...teamForm, line: e.target.value })}>
-            <option value="1">Gardien</option>
-            <option value="2">Defense</option>
-            <option value="3">Milieu defensif</option>
-            <option value="4">Milieu offensif</option>
-            <option value="5">Attaque</option>
-          </select>
+          <SearchSelect value={teamForm.line} onChange={(v) => setTeamForm({ ...teamForm, line: v })} options={[{ value: "1", label: "Gardien" }, { value: "2", label: "Defense" }, { value: "3", label: "Milieu defensif" }, { value: "4", label: "Milieu offensif" }, { value: "5", label: "Attaque" }]} />
           <input className={inputClass} placeholder="Ordre dans la ligne (1 = gauche)" type="number" min={1} max={5} value={teamForm.sort_order} onChange={(e) => setTeamForm({ ...teamForm, sort_order: e.target.value })} />
           <input className={inputClass} placeholder="Nom du joueur" value={teamForm.player_name} onChange={(e) => setTeamForm({ ...teamForm, player_name: e.target.value })} />
           <input className={inputClass} placeholder="Equipe / club du joueur" value={teamForm.team_name} onChange={(e) => setTeamForm({ ...teamForm, team_name: e.target.value })} />
@@ -914,12 +868,7 @@ export function AdminEntityManager({ resource }: { resource: AdminResourceName }
     if (resource === "standings") {
       return (
         <div className="grid md:grid-cols-2 gap-3">
-          <select className={inputClass} value={standingForm.club_id} onChange={(e) => setStandingForm({ ...standingForm, club_id: e.target.value })}>
-            <option value="">Selectionner un club</option>
-            {clubOptions.map((club) => (
-              <option key={club.id} value={club.id}>{club.name}</option>
-            ))}
-          </select>
+          <SearchSelect value={standingForm.club_id} onChange={(v) => setStandingForm({ ...standingForm, club_id: v })} options={clubOptions.map((c) => ({ value: String(c.id), label: c.name }))} placeholder="Selectionner un club" />
           <input className={inputClass} placeholder="Competition" value={standingForm.competition} onChange={(e) => setStandingForm({ ...standingForm, competition: e.target.value })} />
           <input className={inputClass} placeholder="Categorie" value={standingForm.category} onChange={(e) => setStandingForm({ ...standingForm, category: e.target.value })} />
           <input className={inputClass} placeholder="Saison" value={standingForm.season} onChange={(e) => setStandingForm({ ...standingForm, season: e.target.value })} />
@@ -942,12 +891,7 @@ export function AdminEntityManager({ resource }: { resource: AdminResourceName }
 
     return (
       <div className="grid md:grid-cols-2 gap-3">
-        <select className={inputClass} value={productForm.club_id} onChange={(e) => setProductForm({ ...productForm, club_id: e.target.value })}>
-          <option value="">Selectionner un club</option>
-          {clubOptions.map((club) => (
-            <option key={club.id} value={club.id}>{club.name}</option>
-          ))}
-        </select>
+        <SearchSelect value={productForm.club_id} onChange={(v) => setProductForm({ ...productForm, club_id: v })} options={clubOptions.map((c) => ({ value: String(c.id), label: c.name }))} placeholder="Selectionner un club" />
         <input className={inputClass} placeholder="Slug" value={productForm.slug} onChange={(e) => setProductForm({ ...productForm, slug: e.target.value })} />
         <input className={inputClass} placeholder="Nom FR" value={productForm.name_fr} onChange={(e) => setProductForm({ ...productForm, name_fr: e.target.value })} />
         <input className={inputClass} placeholder="Nom EN" value={productForm.name_en} onChange={(e) => setProductForm({ ...productForm, name_en: e.target.value })} />
@@ -1145,7 +1089,14 @@ export function AdminEntityManager({ resource }: { resource: AdminResourceName }
             </DialogDescription>
           </DialogHeader>
 
-          <div className="flex-1 overflow-y-auto px-6 py-5">{renderForm()}</div>
+          <div className="flex-1 overflow-y-auto px-6 py-5">
+            {resource !== "clubs" && resource !== "tickets" && clubOptions.length === 0 && (
+              <p role="alert" className="mb-4 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
+                Aucun club n'est disponible. Creez d'abord un club dans « Clubs », ou verifiez que la base de donnees est alimentee, puis cliquez sur « Synchroniser ».
+              </p>
+            )}
+            {renderForm()}
+          </div>
 
           {error && (
             <p role="alert" className="mx-6 mb-3 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
