@@ -122,6 +122,35 @@ export function AdminEntityManager({ resource }: { resource: AdminResourceName }
     is_club: false,
   });
 
+  const [progForm, setProgForm] = useState({
+    club_id: "",
+    competition: "",
+    season: "",
+    day_label: "",
+    match_date: "",
+    match_time: "",
+    home_team: "",
+    home_logo: "",
+    home_score: "",
+    away_score: "",
+    away_team: "",
+    away_logo: "",
+    stadium: "",
+  });
+
+  const [teamForm, setTeamForm] = useState({
+    club_id: "",
+    competition: "",
+    category: "Seniors",
+    season: "",
+    day_label: "",
+    line: "2",
+    sort_order: "1",
+    player_name: "",
+    team_name: "",
+    team_logo: "",
+  });
+
   const [palmaresForm, setPalmaresForm] = useState({
     club_id: "",
     competition: "",
@@ -173,6 +202,8 @@ export function AdminEntityManager({ resource }: { resource: AdminResourceName }
       setNewsForm((prev) => ({ ...prev, club_id: prev.club_id || firstClub }));
       setMatchForm((prev) => ({ ...prev, club_id: prev.club_id || firstClub }));
       setStandingForm((prev) => ({ ...prev, club_id: prev.club_id || firstClub }));
+      setTeamForm((prev) => ({ ...prev, club_id: prev.club_id || firstClub }));
+      setProgForm((prev) => ({ ...prev, club_id: prev.club_id || firstClub }));
       setProductForm((prev) => ({ ...prev, club_id: prev.club_id || firstClub }));
     }
     if (teamOptions.length > 0) {
@@ -217,6 +248,8 @@ export function AdminEntityManager({ resource }: { resource: AdminResourceName }
     if (resource === "news") return asString(record.title) || asString(record.titre);
     if (resource === "matches") return `${asString(record.competition)} - ${asString(record.opponent) || asString(record.adversaire)}`;
     if (resource === "standings") return `${asString(record.position)} - ${asString(record.team_name) || asString(record.equipe)}`;
+    if (resource === "programme") return `${asString(record.day_label)} - ${asString(record.home_team)} vs ${asString(record.away_team)} (${asString(record.match_date)} ${asString(record.match_time)})`;
+    if (resource === "team-of-week") return `${asString(record.day_label)} - ${asString(record.player_name)} (${asString(record.team_name)})`;
     if (resource === "palmares") return `${asString(record.annee)} - ${asString(record.competition)} (${asString(record.rang)})`;
     if (resource === "tickets") return `Match #${asString(record.club_match_id)} - ${asString(record.type)}`;
 
@@ -306,6 +339,39 @@ export function AdminEntityManager({ resource }: { resource: AdminResourceName }
         goals_against: parseNumeric(standingForm.goals_against),
         points: parseNumeric(standingForm.points),
         is_club: standingForm.is_club,
+      });
+    }
+
+    if (resource === "programme") {
+      return withOptional({
+        club_id: parseNumeric(progForm.club_id),
+        competition: progForm.competition,
+        season: progForm.season,
+        day_label: progForm.day_label,
+        match_date: progForm.match_date,
+        match_time: progForm.match_time,
+        home_team: progForm.home_team,
+        home_logo: progForm.home_logo,
+        home_score: parseNumeric(progForm.home_score),
+        away_score: parseNumeric(progForm.away_score),
+        away_team: progForm.away_team,
+        away_logo: progForm.away_logo,
+        stadium: progForm.stadium,
+      });
+    }
+
+    if (resource === "team-of-week") {
+      return withOptional({
+        club_id: parseNumeric(teamForm.club_id),
+        competition: teamForm.competition,
+        category: teamForm.category,
+        season: teamForm.season,
+        day_label: teamForm.day_label,
+        line: parseNumeric(teamForm.line),
+        sort_order: parseNumeric(teamForm.sort_order),
+        player_name: teamForm.player_name,
+        team_name: teamForm.team_name,
+        team_logo: teamForm.team_logo,
       });
     }
 
@@ -441,6 +507,43 @@ export function AdminEntityManager({ resource }: { resource: AdminResourceName }
       return;
     }
 
+    if (resource === "programme") {
+      setProgForm((prev) => ({
+        ...prev,
+        club_id: asString(record.club_id) || prev.club_id,
+        competition: asString(record.competition),
+        season: asString(record.season),
+        day_label: asString(record.day_label),
+        match_date: asString(record.match_date).slice(0, 10),
+        match_time: asString(record.match_time),
+        home_team: asString(record.home_team),
+        home_logo: asString(record.home_logo),
+        home_score: asString(record.home_score),
+        away_score: asString(record.away_score),
+        away_team: asString(record.away_team),
+        away_logo: asString(record.away_logo),
+        stadium: asString(record.stadium),
+      }));
+      return;
+    }
+
+    if (resource === "team-of-week") {
+      setTeamForm((prev) => ({
+        ...prev,
+        club_id: asString(record.club_id) || prev.club_id,
+        competition: asString(record.competition),
+        category: asString(record.category) || prev.category,
+        season: asString(record.season),
+        day_label: asString(record.day_label),
+        line: asString(record.line) || prev.line,
+        sort_order: asString(record.sort_order) || prev.sort_order,
+        player_name: asString(record.player_name),
+        team_name: asString(record.team_name),
+        team_logo: asString(record.team_logo),
+      }));
+      return;
+    }
+
     if (resource === "palmares") {
       setPalmaresForm({
         club_id: asString(record.club_id),
@@ -490,6 +593,8 @@ export function AdminEntityManager({ resource }: { resource: AdminResourceName }
     setNewsForm((prev) => ({ ...prev, slug: "", title: "", excerpt: "", content: "", image: "", category: "", published_at: "" }));
     setMatchForm((prev) => ({ ...prev, opponent: "", competition: "", match_date: "", match_time: "", day_label: "", stadium: "", club_score: "", opponent_score: "" }));
     setStandingForm((prev) => ({ ...prev, competition: "", season: "", position: "", team_name: "", played: "", wins: "", draws: "", losses: "", goals_for: "", goals_against: "", points: "" }));
+    setTeamForm((prev) => ({ ...prev, player_name: "", team_name: "", team_logo: "" }));
+    setProgForm((prev) => ({ ...prev, match_time: "", home_team: "", home_logo: "", home_score: "", away_score: "", away_team: "", away_logo: "" }));
     setProductForm((prev) => ({ ...prev, slug: "", name_fr: "", name_en: "", price: "", image: "", old_price: "", rating: "", reviews: "" }));
     setPalmaresForm((prev) => ({ ...prev, competition: "", year: "", rank: "", description: "" }));
     setTicketForm((prev) => ({ ...prev, club_match_id: "", price: "", available: "", total: "" }));
@@ -717,6 +822,59 @@ export function AdminEntityManager({ resource }: { resource: AdminResourceName }
           </select>
           <input className={inputClass} placeholder="Score club" type="number" value={matchForm.club_score} onChange={(e) => setMatchForm({ ...matchForm, club_score: e.target.value })} />
           <input className={inputClass} placeholder="Score adversaire" type="number" value={matchForm.opponent_score} onChange={(e) => setMatchForm({ ...matchForm, opponent_score: e.target.value })} />
+        </div>
+      );
+    }
+
+    if (resource === "programme") {
+      return (
+        <div className="grid md:grid-cols-2 gap-3">
+          <select className={inputClass} value={progForm.club_id} onChange={(e) => setProgForm({ ...progForm, club_id: e.target.value })}>
+            <option value="">Selectionner un club</option>
+            {clubOptions.map((club) => (
+              <option key={club.id} value={club.id}>{club.name}</option>
+            ))}
+          </select>
+          <input className={inputClass} placeholder="Competition (ex: Ligua)" value={progForm.competition} onChange={(e) => setProgForm({ ...progForm, competition: e.target.value })} />
+          <input className={inputClass} placeholder="Saison (ex: 2026-2027)" value={progForm.season} onChange={(e) => setProgForm({ ...progForm, season: e.target.value })} />
+          <input className={inputClass} placeholder="Journee (ex: J6)" value={progForm.day_label} onChange={(e) => setProgForm({ ...progForm, day_label: e.target.value })} />
+          <input className={inputClass} type="date" value={progForm.match_date} onChange={(e) => setProgForm({ ...progForm, match_date: e.target.value })} />
+          <input className={inputClass} type="time" value={progForm.match_time} onChange={(e) => setProgForm({ ...progForm, match_time: e.target.value })} />
+          <input className={inputClass} placeholder="Equipe a gauche (domicile)" value={progForm.home_team} onChange={(e) => setProgForm({ ...progForm, home_team: e.target.value })} />
+          <input className={inputClass} placeholder="Logo equipe gauche (URL, optionnel)" value={progForm.home_logo} onChange={(e) => setProgForm({ ...progForm, home_logo: e.target.value })} />
+          <input className={inputClass} placeholder="Equipe a droite (exterieur)" value={progForm.away_team} onChange={(e) => setProgForm({ ...progForm, away_team: e.target.value })} />
+          <input className={inputClass} placeholder="Logo equipe droite (URL, optionnel)" value={progForm.away_logo} onChange={(e) => setProgForm({ ...progForm, away_logo: e.target.value })} />
+          <input className={inputClass} placeholder="Score equipe gauche (apres le match)" type="number" min={0} value={progForm.home_score} onChange={(e) => setProgForm({ ...progForm, home_score: e.target.value })} />
+          <input className={inputClass} placeholder="Score equipe droite (apres le match)" type="number" min={0} value={progForm.away_score} onChange={(e) => setProgForm({ ...progForm, away_score: e.target.value })} />
+          <input className={inputClass} placeholder="Stade (ex: Stade de Coleah)" value={progForm.stadium} onChange={(e) => setProgForm({ ...progForm, stadium: e.target.value })} />
+        </div>
+      );
+    }
+
+    if (resource === "team-of-week") {
+      return (
+        <div className="grid md:grid-cols-2 gap-3">
+          <select className={inputClass} value={teamForm.club_id} onChange={(e) => setTeamForm({ ...teamForm, club_id: e.target.value })}>
+            <option value="">Selectionner un club</option>
+            {clubOptions.map((club) => (
+              <option key={club.id} value={club.id}>{club.name}</option>
+            ))}
+          </select>
+          <input className={inputClass} placeholder="Competition (ex: Ligua)" value={teamForm.competition} onChange={(e) => setTeamForm({ ...teamForm, competition: e.target.value })} />
+          <input className={inputClass} placeholder="Categorie" value={teamForm.category} onChange={(e) => setTeamForm({ ...teamForm, category: e.target.value })} />
+          <input className={inputClass} placeholder="Saison (ex: 2026-2027)" value={teamForm.season} onChange={(e) => setTeamForm({ ...teamForm, season: e.target.value })} />
+          <input className={inputClass} placeholder="Journee (ex: 5eme journee)" value={teamForm.day_label} onChange={(e) => setTeamForm({ ...teamForm, day_label: e.target.value })} />
+          <select className={inputClass} value={teamForm.line} onChange={(e) => setTeamForm({ ...teamForm, line: e.target.value })}>
+            <option value="1">Gardien</option>
+            <option value="2">Defense</option>
+            <option value="3">Milieu defensif</option>
+            <option value="4">Milieu offensif</option>
+            <option value="5">Attaque</option>
+          </select>
+          <input className={inputClass} placeholder="Ordre dans la ligne (1 = gauche)" type="number" min={1} max={5} value={teamForm.sort_order} onChange={(e) => setTeamForm({ ...teamForm, sort_order: e.target.value })} />
+          <input className={inputClass} placeholder="Nom du joueur" value={teamForm.player_name} onChange={(e) => setTeamForm({ ...teamForm, player_name: e.target.value })} />
+          <input className={inputClass} placeholder="Equipe / club du joueur" value={teamForm.team_name} onChange={(e) => setTeamForm({ ...teamForm, team_name: e.target.value })} />
+          <input className={inputClass} placeholder="URL du logo de l'equipe (optionnel)" value={teamForm.team_logo} onChange={(e) => setTeamForm({ ...teamForm, team_logo: e.target.value })} />
         </div>
       );
     }

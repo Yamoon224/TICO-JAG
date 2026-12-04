@@ -142,7 +142,7 @@ export default function AdminDashboardPage() {
           adminList("players", token),
           adminList("news", token),
           adminList("matches", token),
-          adminList("standings", token),
+          adminList("team-of-week", token),
           adminList("products", token),
         ]);
 
@@ -180,7 +180,7 @@ export default function AdminDashboardPage() {
       { label: "Joueurs", value: stats.players, href: "/admin/players" },
       { label: "Actualites", value: stats.news, href: "/admin/news" },
       { label: "Matchs", value: stats.matches, href: "/admin/matches" },
-      { label: "Classements", value: stats.standings, href: "/admin/standings" },
+      { label: "Equipe type", value: stats.standings, href: "/admin/team-of-week" },
       { label: "Produits", value: stats.products, href: "/admin/products" },
     ],
     [stats]

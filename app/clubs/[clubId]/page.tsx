@@ -145,6 +145,7 @@ export default function ClubPage() {
           })),
           { label: t.nav.boutique, href: `/clubs/${club.slug}/boutique`, image: home?.products?.[0]?.image ?? club.hero },
           { label: t.nav.classement, href: `/clubs/${club.slug}/classement`, image: club.hero },
+          { label: t.nav.equipeType, href: `/clubs/${club.slug}/equipe-type`, image: club.hero },
           { label: t.nav.palmares, href: `/clubs/${club.slug}/palmares`, image: club.hero },
           { label: t.nav.photos, href: `/clubs/${club.slug}/photos`, image: club.hero },
         ]}

@@ -34,13 +34,56 @@ export type StandingEntry = {
   gd?: number | null;
   points: number;
   isClub?: boolean;
+  logo?: string | null;
 };
 
 export type StandingGroup = {
   competition: string;
   categorie: string;
   saison: string;
+  /** Présent quand le classement est calculé depuis le programme (une entrée par journée). */
+  journee?: string;
   entrees: StandingEntry[];
+};
+
+export type TeamOfWeekPlayer = {
+  id: number;
+  nom: string;
+  equipe: string;
+  logo?: string | null;
+  /** 1 = gardien, 2 = défense, 3 = milieu défensif, 4 = milieu offensif, 5 = attaque */
+  ligne: number;
+  ordre: number;
+};
+
+export type TeamOfWeek = {
+  competition: string;
+  categorie: string;
+  saison: string;
+  journee: string;
+  joueurs: TeamOfWeekPlayer[];
+};
+
+export type ProgrammeMatch = {
+  id: number;
+  heure: string;
+  domicile: string;
+  logoDomicile?: string | null;
+  scoreDomicile?: number | null;
+  scoreExterieur?: number | null;
+  exterieur: string;
+  logoExterieur?: string | null;
+  stade?: string | null;
+};
+
+export type ProgrammeDay = { date: string; matchs: ProgrammeMatch[] };
+
+export type Programme = {
+  competition: string;
+  saison: string;
+  journee: string;
+  stade?: string | null;
+  jours: ProgrammeDay[];
 };
 
 export type ShopProduct = {
@@ -155,6 +198,8 @@ export type AdminResourceName =
   | "news"
   | "matches"
   | "standings"
+  | "team-of-week"
+  | "programme"
   | "products"
   | "palmares"
   | "tickets";
@@ -271,6 +316,25 @@ export async function fetchClubStandings(clubSlug: string): Promise<StandingGrou
   return groups.map((group) => ({
     ...group,
     entrees: pickArray<StandingEntry>(group.entrees),
+  }));
+}
+
+export async function fetchClubTeamOfWeek(clubSlug: string): Promise<TeamOfWeek[]> {
+  const payload = await getJson<unknown>(`/clubs/${clubSlug}/equipe-type`);
+  const teams = pickArray<TeamOfWeek>(payload);
+
+  return teams.map((team) => ({
+    ...team,
+    joueurs: pickArray<TeamOfWeekPlayer>(team.joueurs),
+  }));
+}
+
+export async function fetchClubProgramme(clubSlug: string): Promise<Programme[]> {
+  const payload = await getJson<unknown>(`/clubs/${clubSlug}/programme`);
+
+  return pickArray<Programme>(payload).map((p) => ({
+    ...p,
+    jours: pickArray<ProgrammeDay>(p.jours).map((d) => ({ ...d, matchs: pickArray<ProgrammeMatch>(d.matchs) })),
   }));
 }
 
