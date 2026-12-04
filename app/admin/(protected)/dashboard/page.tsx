@@ -138,12 +138,15 @@ export default function AdminDashboardPage() {
       setError("");
 
       try {
+        // Une liste indisponible (ex: route pas encore déployée) ne doit pas bloquer tout le tableau de bord.
+        const safeList = (resource: Parameters<typeof adminList>[0]) =>
+          adminList(resource, token).catch(() => [] as unknown[]);
         const [players, news, matches, standings, products] = await Promise.all([
-          adminList("players", token),
-          adminList("news", token),
-          adminList("matches", token),
-          adminList("team-of-week", token),
-          adminList("products", token),
+          safeList("players"),
+          safeList("news"),
+          safeList("matches"),
+          safeList("team-of-week"),
+          safeList("products"),
         ]);
 
         const teams = clubsWithTeams.reduce((total, club) => total + (club.teams?.length ?? 0), 0);

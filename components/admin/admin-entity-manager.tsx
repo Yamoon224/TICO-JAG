@@ -2,7 +2,18 @@
 
 import { useAdminSession } from "@/components/admin/admin-context";
 import { adminCreate, adminDelete, adminList, adminUpdate, type AdminResourceName } from "@/lib/api";
-import { Search } from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Plus, Search } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
 type ResourceRecord = Record<string, unknown>;
@@ -43,6 +54,8 @@ export function AdminEntityManager({ resource }: { resource: AdminResourceName }
   const [error, setError] = useState("");
   const [editingId, setEditingId] = useState<number | null>(null);
   const [manualId, setManualId] = useState("");
+  const [formOpen, setFormOpen] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<ResourceRecord | null>(null);
 
   const [search, setSearch] = useState("");
   const [sortKey, setSortKey] = useState<"id" | "summary">("id");
@@ -600,6 +613,20 @@ export function AdminEntityManager({ resource }: { resource: AdminResourceName }
     setTicketForm((prev) => ({ ...prev, club_match_id: "", price: "", available: "", total: "" }));
   }
 
+  function openCreate() {
+    resetForms();
+    setError("");
+    setMessage("");
+    setFormOpen(true);
+  }
+
+  function openEdit(record: ResourceRecord) {
+    setError("");
+    setMessage("");
+    startEdit(record);
+    setFormOpen(true);
+  }
+
   function selectedId(): number | null {
     if (editingId !== null) return editingId;
     return parseNumeric(manualId);
@@ -628,6 +655,7 @@ export function AdminEntityManager({ resource }: { resource: AdminResourceName }
       const payload = resource === "players" && playerPhotoFile ? buildPlayerFormData() : currentPayload();
       await adminCreate(resource, token, payload);
       setMessage("Creation effectuee.");
+      setFormOpen(false);
       await loadRecords();
       await refreshReferenceData();
       resetForms();
@@ -653,6 +681,7 @@ export function AdminEntityManager({ resource }: { resource: AdminResourceName }
       const payload = resource === "players" && playerPhotoFile ? buildPlayerFormData() : currentPayload();
       await adminUpdate(resource, id, token, payload);
       setMessage("Mise a jour effectuee.");
+      setFormOpen(false);
       await loadRecords();
       await refreshReferenceData();
     } catch (err) {
@@ -676,6 +705,7 @@ export function AdminEntityManager({ resource }: { resource: AdminResourceName }
     try {
       await adminDelete(resource, id, token);
       setMessage("Suppression effectuee.");
+      setDeleteTarget(null);
       await loadRecords();
       await refreshReferenceData();
       if (editingId === id) resetForms();
@@ -968,35 +998,22 @@ export function AdminEntityManager({ resource }: { resource: AdminResourceName }
 
   return (
     <div className="space-y-5">
-      <section className="bg-white border border-slate-200 rounded-xl p-4 sm:p-5">
-        <div className="flex flex-wrap items-center gap-2 mb-4">
-          <input
-            type="number"
-            placeholder="ID technique"
-            value={manualId}
-            onChange={(e) => setManualId(e.target.value)}
-            className="w-full sm:w-44 border border-slate-300 rounded-md px-3 py-2 text-sm"
-          />
-          {editingId !== null && <p className="text-xs text-slate-500">Edition ID: {editingId}</p>}
+      {(message || (error && !formOpen)) && (
+        <div className="space-y-1">
+          {message && <p className="text-xs text-emerald-600">{message}</p>}
+          {error && !formOpen && <p className="text-xs text-red-600">{error}</p>}
         </div>
-
-        {renderForm()}
-
-        <div className="flex flex-wrap gap-2 mt-4">
-          <button onClick={() => void handleCreate()} disabled={loading} className="px-4 py-2 rounded-md bg-emerald-600 text-white text-xs font-semibold disabled:opacity-60">Creer</button>
-          <button onClick={() => void handleUpdate()} disabled={loading} className="px-4 py-2 rounded-md bg-blue-600 text-white text-xs font-semibold disabled:opacity-60">Mettre a jour</button>
-          <button onClick={() => void handleDelete()} disabled={loading} className="px-4 py-2 rounded-md bg-red-600 text-white text-xs font-semibold disabled:opacity-60">Supprimer</button>
-          <button onClick={resetForms} disabled={loading} className="px-4 py-2 rounded-md border border-slate-300 text-xs font-semibold hover:bg-slate-50">Nouveau</button>
-          <button onClick={() => void loadRecords()} disabled={loading} className="px-4 py-2 rounded-md border border-slate-300 text-xs font-semibold hover:bg-slate-50">Actualiser</button>
-        </div>
-
-        {message && <p className="mt-3 text-xs text-emerald-600">{message}</p>}
-        {error && <p className="mt-3 text-xs text-red-600">{error}</p>}
-      </section>
+      )}
 
       <section className="bg-white border border-slate-200 rounded-xl p-4 sm:p-5">
         <div className="flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between mb-4">
           <h2 className="text-sm font-semibold text-slate-900">Tableau des enregistrements</h2>
+          <button
+            onClick={openCreate}
+            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-md bg-emerald-600 text-white text-xs font-semibold"
+          >
+            <Plus size={14} /> Ajouter
+          </button>
           <div className="relative w-full sm:w-80">
             <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
@@ -1046,8 +1063,8 @@ export function AdminEntityManager({ resource }: { resource: AdminResourceName }
                     <td className="px-3 py-2 text-slate-900 max-w-[280px] break-words">{summary(record)}</td>
                     <td className="px-3 py-2">
                       <div className="flex flex-wrap gap-2">
-                        <button onClick={() => startEdit(record)} className="px-2 py-1 text-xs rounded border border-slate-300 hover:bg-slate-50">Modifier</button>
-                        {id && <button onClick={() => void handleDelete(id)} className="px-2 py-1 text-xs rounded bg-red-600 text-white">Suppr.</button>}
+                        <button onClick={() => openEdit(record)} className="px-2 py-1 text-xs rounded border border-slate-300 hover:bg-slate-50">Modifier</button>
+                        {id && <button onClick={() => { setError(""); setMessage(""); setDeleteTarget(record); }} className="px-2 py-1 text-xs rounded bg-red-600 text-white">Suppr.</button>}
                       </div>
                     </td>
                   </tr>
@@ -1086,6 +1103,73 @@ export function AdminEntityManager({ resource }: { resource: AdminResourceName }
           </div>
         </div>
       </section>
+
+      <Dialog
+        open={formOpen}
+        onOpenChange={(open) => {
+          setFormOpen(open);
+          if (!open) {
+            resetForms();
+            setError("");
+          }
+        }}
+      >
+        <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>{editingId !== null ? "Modifier l'enregistrement" : "Nouvel enregistrement"}</DialogTitle>
+            <DialogDescription>
+              {editingId !== null ? `Edition ID: ${editingId}` : "Renseignez les champs puis enregistrez."}
+            </DialogDescription>
+          </DialogHeader>
+
+          {renderForm()}
+
+          {error && <p className="text-xs text-red-600">{error}</p>}
+
+          <DialogFooter>
+            <button
+              onClick={() => setFormOpen(false)}
+              disabled={loading}
+              className="px-4 py-2 rounded-md border border-slate-300 text-xs font-semibold hover:bg-slate-50"
+            >
+              Annuler
+            </button>
+            <button
+              onClick={() => void (editingId !== null ? handleUpdate() : handleCreate())}
+              disabled={loading}
+              className="px-4 py-2 rounded-md bg-emerald-600 text-white text-xs font-semibold disabled:opacity-60"
+            >
+              {loading ? "Enregistrement..." : editingId !== null ? "Mettre a jour" : "Creer"}
+            </button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <AlertDialog open={deleteTarget !== null} onOpenChange={(open) => !open && setDeleteTarget(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Supprimer cet enregistrement ?</AlertDialogTitle>
+            <AlertDialogDescription>
+              {deleteTarget ? summary(deleteTarget) : ""} sera supprime definitivement. Cette action est irreversible.
+            </AlertDialogDescription>
+            {error && <p className="text-xs text-red-600">{error}</p>}
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={loading}>Annuler</AlertDialogCancel>
+            <AlertDialogAction
+              disabled={loading}
+              onClick={(e) => {
+                e.preventDefault();
+                const id = deleteTarget ? extractId(deleteTarget) : null;
+                if (id) void handleDelete(id);
+              }}
+              className="bg-red-600 text-white hover:bg-red-700"
+            >
+              {loading ? "Suppression..." : "Supprimer"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
