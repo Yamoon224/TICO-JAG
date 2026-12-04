@@ -230,10 +230,12 @@ function toAbsoluteAssetUrl(value?: string): string | undefined {
 /** Transforme une réponse d'erreur Laravel ({"message": "..."} ou {"errors": {...}}) en texte brut. */
 function readableApiError(raw: string): string {
   const text = raw.trim();
-  if (!text.startsWith("{")) return text;
+  const start = text.indexOf("{");
+  const end = text.lastIndexOf("}");
+  if (start === -1 || end <= start) return text;
 
   try {
-    const data = JSON.parse(text) as { message?: unknown; errors?: Record<string, unknown> };
+    const data = JSON.parse(text.slice(start, end + 1)) as { message?: unknown; errors?: Record<string, unknown> };
     const details = Object.values(data.errors ?? {})
       .flat()
       .filter((v): v is string => typeof v === "string");
