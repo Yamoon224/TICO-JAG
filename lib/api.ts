@@ -227,6 +227,26 @@ function toAbsoluteAssetUrl(value?: string): string | undefined {
   return `${origin}${normalized}`;
 }
 
+/** Transforme une réponse d'erreur Laravel ({"message": "..."} ou {"errors": {...}}) en texte brut. */
+function readableApiError(raw: string): string {
+  const text = raw.trim();
+  if (!text.startsWith("{")) return text;
+
+  try {
+    const data = JSON.parse(text) as { message?: unknown; errors?: Record<string, unknown> };
+    const details = Object.values(data.errors ?? {})
+      .flat()
+      .filter((v): v is string => typeof v === "string");
+
+    if (details.length > 0) return details.join(" ");
+    if (typeof data.message === "string") return data.message;
+  } catch {
+    // Pas du JSON valide : on garde le texte tel quel.
+  }
+
+  return text;
+}
+
 async function requestJson<T>(
   path: string,
   options?: {
@@ -263,7 +283,7 @@ async function requestJson<T>(
 
   if (!response.ok) {
     const errorText = await response.text();
-    throw new Error(errorText || `API error ${response.status} for ${path}`);
+    throw new Error(readableApiError(errorText) || `API error ${response.status} for ${path}`);
   }
 
   if (response.status === 204) {
